@@ -295,7 +295,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <div id="corPn" style="display:none;margin-top:12px">
       <div class="prev"><div class="pc"><b class="pos">+ R$ 1.000,00</b> &nbsp;<span class="neg">− R$ 80,00</span><br><span class="blue sm">A receber</span> · <span class="warn sm">A descontar</span> · <span class="mut sm">texto secundário</span></div><span class="pb">Botão</span></div>
       <h3>Sugestões</h3>
-      <div class="chips" id="sugs"></div>
+      <div id="sugs"></div>
       <h3>Personalizar</h3>
       <div id="cores"></div>
       <h3>Meus temas <span class="mut sm" id="tcount"></span></h3>
@@ -807,13 +807,43 @@ var GASTPRO = { bg: "#030504", card: "#0e1510", tx: "#f4f7f5", ac: "#2fe37f", ne
 var DEF = GASTPRO;
 var DIRS = [["180deg", "↓"], ["135deg", "↘"], ["90deg", "→"], ["45deg", "↗"]];
 var SUGS = [
-  { n: "GastPro", t: GASTPRO },
-  { n: "Esmeralda", t: { bg: "#eef6f1", card: "#ffffff", tx: "#14261d", ac: "#1f7a5a", neg: "#b3392b", pos: "#1f7a5a", warn: "#b7791f", blue: "#2563b0", grad: { bg: { c2: "#d3eadc", dir: "180deg" }, ac: { c2: "#2fa57c", dir: "135deg" } } } },
-  { n: "Oceano", t: { bg: "#0d1b2a", card: "#152b40", tx: "#e8f1f8", ac: "#3a9ad9", neg: "#ef8a7a", pos: "#5fd0a5", warn: "#f0c05a", blue: "#7db8f5", grad: { bg: { c2: "#1b3a57", dir: "180deg" }, ac: { c2: "#5fb4f0", dir: "135deg" } } } },
-  { n: "Pôr do sol", t: { bg: "#fff4ec", card: "#ffffff", tx: "#3a2418", ac: "#e0592a", neg: "#c0392b", pos: "#2f8f5b", warn: "#c98412", blue: "#3a6fc4", grad: { bg: { c2: "#ffd6bd", dir: "180deg" }, ac: { c2: "#f08a3c", dir: "135deg" } } } },
-  { n: "Meia-noite", t: { bg: "#15101f", card: "#211a30", tx: "#eee9f8", ac: "#8b6cf0", neg: "#f08a9a", pos: "#6fd9a8", warn: "#f0c56a", blue: "#8fb4f8", grad: { bg: { c2: "#2a1d44", dir: "180deg" }, ac: { c2: "#b08af8", dir: "135deg" } } } },
-  { n: "Lavanda", t: { bg: "#f4f1fb", card: "#ffffff", tx: "#251f36", ac: "#6a4fd1", neg: "#b83a55", pos: "#2a8a63", warn: "#b7791f", blue: "#2f62c0", grad: { bg: { c2: "#e3d8f7", dir: "180deg" }, ac: { c2: "#8c6cf0", dir: "135deg" } } } },
-  { n: "Grafite", t: { bg: "#1a1b1d", card: "#262729", tx: "#ececec", ac: "#9aa4b2", neg: "#e0806f", pos: "#7cc9a4", warn: "#e5b53b", blue: "#6aa5ee" } }
+  { g: "Clássicos", n: "GastPro", t: GASTPRO },
+  { g: "Clássicos", n: "Esmeralda", t: { bg: "#eef6f1", card: "#ffffff", tx: "#14261d", ac: "#1f7a5a", neg: "#b3392b", pos: "#1f7a5a", warn: "#b7791f", blue: "#2563b0", grad: { bg: { c2: "#d3eadc", dir: "180deg" }, ac: { c2: "#2fa57c", dir: "135deg" } } } },
+  { g: "Clássicos", n: "Oceano", t: { bg: "#0d1b2a", card: "#152b40", tx: "#e8f1f8", ac: "#3a9ad9", neg: "#ef8a7a", pos: "#5fd0a5", warn: "#f0c05a", blue: "#7db8f5", grad: { bg: { c2: "#1b3a57", dir: "180deg" }, ac: { c2: "#5fb4f0", dir: "135deg" } } } },
+  { g: "Clássicos", n: "Pôr do sol", t: { bg: "#fff4ec", card: "#ffffff", tx: "#3a2418", ac: "#e0592a", neg: "#c0392b", pos: "#2f8f5b", warn: "#c98412", blue: "#3a6fc4", grad: { bg: { c2: "#ffd6bd", dir: "180deg" }, ac: { c2: "#f08a3c", dir: "135deg" } } } },
+  { g: "Clássicos", n: "Meia-noite", t: { bg: "#15101f", card: "#211a30", tx: "#eee9f8", ac: "#8b6cf0", neg: "#f08a9a", pos: "#6fd9a8", warn: "#f0c56a", blue: "#8fb4f8", grad: { bg: { c2: "#2a1d44", dir: "180deg" }, ac: { c2: "#b08af8", dir: "135deg" } } } },
+  { g: "Clássicos", n: "Lavanda", t: { bg: "#f4f1fb", card: "#ffffff", tx: "#251f36", ac: "#6a4fd1", neg: "#b83a55", pos: "#2a8a63", warn: "#b7791f", blue: "#2f62c0", grad: { bg: { c2: "#e3d8f7", dir: "180deg" }, ac: { c2: "#8c6cf0", dir: "135deg" } } } },
+  { g: "Clássicos", n: "Grafite", t: { bg: "#1a1b1d", card: "#262729", tx: "#ececec", ac: "#9aa4b2", neg: "#e0806f", pos: "#7cc9a4", warn: "#e5b53b", blue: "#6aa5ee" } },
+  { g: "Executivos e advogados", n: "Executivo", t: { bg: "#0b0e14", card: "#141a24", tx: "#e9edf3", ac: "#c9a24b", neg: "#ef8a7a", pos: "#6fcf97", warn: "#e0b84f", blue: "#7fb2e6", grad: { bg: { c2: "#131a28", dir: "180deg" }, ac: { c2: "#e6c46a", dir: "135deg" } } } },
+  { g: "Executivos e advogados", n: "Advogado", t: { bg: "#14100d", card: "#1f1914", tx: "#f1e9df", ac: "#b08a57", neg: "#e8897a", pos: "#8fc99a", warn: "#e2b45a", blue: "#8fb1d6", grad: { bg: { c2: "#221a14", dir: "180deg" }, ac: { c2: "#cfa56d", dir: "135deg" } } } },
+  { g: "Executivos e advogados", n: "Banqueiro", t: { bg: "#07131f", card: "#0f2133", tx: "#e6eef6", ac: "#5aa0d6", neg: "#f0907f", pos: "#5fd0a5", warn: "#e8c25a", blue: "#8cc0ee", grad: { bg: { c2: "#0c2236", dir: "180deg" }, ac: { c2: "#7bbcec", dir: "135deg" } } } },
+  { g: "Executivos e advogados", n: "Mercado", t: { bg: "#0a0a0a", card: "#161616", tx: "#f2f2f2", ac: "#00c805", neg: "#ff6b5d", pos: "#00c805", warn: "#f5c542", blue: "#6db3ff" } },
+  { g: "Executivos e advogados", n: "Escritório", t: { bg: "#f3f4f6", card: "#ffffff", tx: "#1f2937", ac: "#1e3a8a", neg: "#b91c1c", pos: "#15803d", warn: "#b45309", blue: "#1d4ed8", grad: { bg: { c2: "#e5e7eb", dir: "180deg" }, ac: { c2: "#3b5fc4", dir: "135deg" } } } },
+  { g: "Executivos e advogados", n: "Mármore", t: { bg: "#f5f2ee", card: "#fffdfa", tx: "#2b2622", ac: "#8a6d3b", neg: "#b4382a", pos: "#3d7a4f", warn: "#a8741a", blue: "#3b6aa0", grad: { bg: { c2: "#e9e3da", dir: "180deg" }, ac: { c2: "#b8934f", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Arco-íris", t: { bg: "#fff7d6", card: "#ffffff", tx: "#2b2150", ac: "#ff4d8d", neg: "#d92b3a", pos: "#169c4f", warn: "#b96a00", blue: "#2f7de1", grad: { bg: { c2: "#ffe0f0", dir: "180deg" }, ac: { c2: "#ff9a3c", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Chiclete", t: { bg: "#ffe3f1", card: "#ffffff", tx: "#4a1d3d", ac: "#ff3d9a", neg: "#d6254a", pos: "#0f9d68", warn: "#b96a00", blue: "#3a7bd5", grad: { bg: { c2: "#ffc7e4", dir: "180deg" }, ac: { c2: "#ff7ac3", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Super-herói", t: { bg: "#0a1a4a", card: "#142a6e", tx: "#ffffff", ac: "#ffd400", neg: "#ff7b7b", pos: "#5df2a0", warn: "#ffd400", blue: "#7cc4ff", grad: { bg: { c2: "#1b3a9c", dir: "180deg" }, ac: { c2: "#ff9f1c", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Dinossauro", t: { bg: "#12351f", card: "#1c4a2c", tx: "#f2ffe9", ac: "#b7f200", neg: "#ff9272", pos: "#b7f200", warn: "#ffe066", blue: "#7fd8ff", grad: { bg: { c2: "#1f5a35", dir: "180deg" }, ac: { c2: "#6fe38a", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Sorvete", t: { bg: "#e9fbff", card: "#ffffff", tx: "#1d3557", ac: "#ff6fa5", neg: "#d6334f", pos: "#12996a", warn: "#b46a00", blue: "#2f78d2", grad: { bg: { c2: "#d3f3ff", dir: "180deg" }, ac: { c2: "#ffa6c9", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Fundo do mar", t: { bg: "#04365a", card: "#07507f", tx: "#effaff", ac: "#ffb703", neg: "#ff9a8a", pos: "#6df0c2", warn: "#ffd166", blue: "#8bd3ff", grad: { bg: { c2: "#0a6aa1", dir: "180deg" }, ac: { c2: "#ffd54a", dir: "135deg" } } } },
+  { g: "Crianças e diversão", n: "Arcade", t: { bg: "#0b0014", card: "#1a0530", tx: "#f5eaff", ac: "#00e5ff", neg: "#ff5c93", pos: "#39ff88", warn: "#ffe14d", blue: "#6bb8ff", grad: { bg: { c2: "#1d0638", dir: "180deg" }, ac: { c2: "#b84dff", dir: "135deg" } } } },
+  { g: "Jovens e estilo", n: "Gamer", t: { bg: "#0a0d14", card: "#131a26", tx: "#e8f0ff", ac: "#7c4dff", neg: "#ff6b80", pos: "#35e6a0", warn: "#ffc857", blue: "#5eb0ff", grad: { bg: { c2: "#101826", dir: "180deg" }, ac: { c2: "#00d4ff", dir: "135deg" } } } },
+  { g: "Jovens e estilo", n: "Synthwave", t: { bg: "#1a0b2e", card: "#2a1048", tx: "#ffe8fb", ac: "#ff2e97", neg: "#ff8595", pos: "#5cf2c2", warn: "#ffd166", blue: "#7fb0ff", grad: { bg: { c2: "#3d1068", dir: "180deg" }, ac: { c2: "#ffb347", dir: "135deg" } } } },
+  { g: "Jovens e estilo", n: "Estudante", t: { bg: "#fffbea", card: "#ffffff", tx: "#2a2a2a", ac: "#3b82f6", neg: "#d9363e", pos: "#1f9d55", warn: "#b26a00", blue: "#2563eb", grad: { bg: { c2: "#fdf2c7", dir: "180deg" }, ac: { c2: "#6aa5ff", dir: "135deg" } } } },
+  { g: "Jovens e estilo", n: "Café", t: { bg: "#1c1410", card: "#2a1f18", tx: "#f5ebe0", ac: "#d08c60", neg: "#ee8c7a", pos: "#9cc98a", warn: "#e6bf6a", blue: "#8fb4d9", grad: { bg: { c2: "#271a13", dir: "180deg" }, ac: { c2: "#e8b080", dir: "135deg" } } } },
+  { g: "Jovens e estilo", n: "Rosé", t: { bg: "#2a1620", card: "#3b1f2e", tx: "#ffeef4", ac: "#ff8fb1", neg: "#ff8a80", pos: "#7fe0b0", warn: "#ffd27a", blue: "#8fbaff", grad: { bg: { c2: "#3a1a2b", dir: "180deg" }, ac: { c2: "#ffb3c9", dir: "135deg" } } } },
+  { g: "Natureza e calma", n: "Floresta", t: { bg: "#0f1d14", card: "#182a1d", tx: "#e8f3ea", ac: "#7bc47f", neg: "#ee8a79", pos: "#8bd18f", warn: "#e5c15a", blue: "#86bde0", grad: { bg: { c2: "#1c3a25", dir: "180deg" }, ac: { c2: "#a6df8a", dir: "135deg" } } } },
+  { g: "Natureza e calma", n: "Praia", t: { bg: "#fbf3e4", card: "#fffaf0", tx: "#3a2e1f", ac: "#0e8f9c", neg: "#c2412d", pos: "#2e8b57", warn: "#b87810", blue: "#2c6fbb", grad: { bg: { c2: "#f3e2bf", dir: "180deg" }, ac: { c2: "#35bfc9", dir: "135deg" } } } },
+  { g: "Natureza e calma", n: "Zen", t: { bg: "#f1f3ee", card: "#ffffff", tx: "#2b332d", ac: "#6b8f71", neg: "#b5523e", pos: "#4f8a5b", warn: "#a67c1e", blue: "#4a7aa8", grad: { bg: { c2: "#e3e8df", dir: "180deg" }, ac: { c2: "#8fb596", dir: "135deg" } } } },
+  { g: "Natureza e calma", n: "Vulcão", t: { bg: "#1a0a08", card: "#2a1210", tx: "#ffece6", ac: "#ff6a1a", neg: "#ff8a7a", pos: "#7be08f", warn: "#ffc247", blue: "#86b8ff", grad: { bg: { c2: "#2c100b", dir: "180deg" }, ac: { c2: "#ffb300", dir: "135deg" } } } },
+  { g: "Leitura e contraste", n: "Contraste escuro", t: { bg: "#000000", card: "#111111", tx: "#ffffff", ac: "#ffe600", neg: "#ff7272", pos: "#66ff99", warn: "#ffd24d", blue: "#6bb8ff" } },
+  { g: "Leitura e contraste", n: "Contraste claro", t: { bg: "#ffffff", card: "#f4f4f4", tx: "#000000", ac: "#0033cc", neg: "#b00020", pos: "#006b2d", warn: "#8a5a00", blue: "#0033cc" } },
+  { g: "Leitura e contraste", n: "Preto total", t: { bg: "#000000", card: "#0c0c0c", tx: "#e8e8e8", ac: "#3dd6c6", neg: "#ff7a6b", pos: "#4fe08f", warn: "#f0c24a", blue: "#6aaeff" } },
+  { g: "Leitura e contraste", n: "Sépia", t: { bg: "#f4ecd8", card: "#fbf6e9", tx: "#3b2f1e", ac: "#8b5e34", neg: "#a63d2f", pos: "#4c7a3a", warn: "#946510", blue: "#3a6a9a", grad: { bg: { c2: "#eadfc2", dir: "180deg" }, ac: { c2: "#b0813f", dir: "135deg" } } } },
+  { g: "Profissões e paixões", n: "Saúde", t: { bg: "#f0f9fb", card: "#ffffff", tx: "#12303a", ac: "#0e8fa3", neg: "#c0392b", pos: "#1f8f5f", warn: "#b8780a", blue: "#1f6fb2", grad: { bg: { c2: "#dff2f6", dir: "180deg" }, ac: { c2: "#3cc4d6", dir: "135deg" } } } },
+  { g: "Profissões e paixões", n: "Engenharia", t: { bg: "#0a2540", card: "#0f3358", tx: "#e6f2ff", ac: "#4dc3ff", neg: "#ff907f", pos: "#5fe0a8", warn: "#ffd166", blue: "#9acfff", grad: { bg: { c2: "#12426f", dir: "180deg" }, ac: { c2: "#8fe0ff", dir: "135deg" } } } },
+  { g: "Profissões e paixões", n: "Ateliê", t: { bg: "#fdf4ff", card: "#ffffff", tx: "#2d1b3d", ac: "#c026d3", neg: "#d9304f", pos: "#16a34a", warn: "#c96a05", blue: "#2563eb", grad: { bg: { c2: "#f6dcff", dir: "180deg" }, ac: { c2: "#f97316", dir: "135deg" } } } },
+  { g: "Profissões e paixões", n: "Seleção", t: { bg: "#06402b", card: "#0a5a3c", tx: "#fffbe0", ac: "#ffdf00", neg: "#ff9a8a", pos: "#8dffb3", warn: "#ffdf00", blue: "#86c8ff", grad: { bg: { c2: "#0b6b45", dir: "180deg" }, ac: { c2: "#ffe94d", dir: "135deg" } } } }
 ];
 var MAXT = 10, apTema = null, LIM = "Limite de " + MAXT + " temas. Apague ou atualize um para criar outro.";
 function abrirMenu() { document.getElementById("ov").classList.add("on"); if (document.getElementById("corPn").style.display !== "none") renderCores(); }
@@ -940,8 +970,14 @@ function miniatura(t) {
   var g = t.grad || {}, bg = g.bg ? gradCss(t.bg || DEF.bg, g.bg) : (t.bg || DEF.bg), ac = g.ac ? gradCss(t.ac || DEF.ac, g.ac) : (t.ac || DEF.ac);
   return '<i style="background:' + bg + '"><b style="background:' + ac + '"></b></i>';
 }
+var SUGG = ["Clássicos", "Executivos e advogados", "Crianças e diversão", "Jovens e estilo", "Natureza e calma", "Leitura e contraste", "Profissões e paixões"];
 function renderSugs() {
-  document.getElementById("sugs").innerHTML = SUGS.map(function (x, i) { return '<button class="chip" onclick="usarSugestao(' + i + ')">' + miniatura(x.t) + x.n + "</button>"; }).join("");
+  var h = "";
+  SUGG.forEach(function (g) {
+    var it = SUGS.map(function (x, i) { return x.g === g ? '<button class="chip" onclick="usarSugestao(' + i + ')">' + miniatura(x.t) + x.n + "</button>" : ""; }).join("");
+    if (it) h += '<div class="sm mut" style="margin:10px 0 6px">' + g + '</div><div class="chips">' + it + "</div>";
+  });
+  document.getElementById("sugs").innerHTML = h;
 }
 function usarSugestao(i) { dados.tema = clonar(SUGS[i].t); aplicarTema(); salvar(); renderCores(); }
 function faixa(t) { return '<div class="sw">' + ["bg", "card", "ac", "pos", "neg"].map(function (k) { return '<i style="background:' + (t[k] || DEF[k]) + '"></i>'; }).join("") + "</div>"; }
