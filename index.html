@@ -198,14 +198,20 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <section class="tab" id="tab-ind">
 <div class="card hero">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="mut">Gastos indiretos</div><input id="indMesIn" type="month" style="flex:none;width:auto;padding:6px 10px" onchange="indMes = this.value || null; render()"></div>
-  <div class="mut sm">O que outras pessoas gastam com você</div>
   <div class="saldo warn" id="indTot" style="margin-top:6px">R$ 0,00</div>
   <div class="tot" style="margin-top:6px">
     <div><span class="mut">Avulsos</span><br><b id="indA">R$ 0,00</b></div>
     <div><span class="mut">Fixos</span><br><b id="indFx">R$ 0,00</b></div>
     <div><span class="mut">Pessoas</span><br><b id="indN">0</b></div>
   </div>
-  <div class="mut sm" id="indSoma" style="margin-top:10px"></div>
+  <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="mut">Tudo somado no mês</span><b id="indTudo" style="font-size:20px">R$ 0,00</b></div>
+    <div style="display:flex;height:10px;border-radius:10px;overflow:hidden;background:var(--line);margin:10px 0 12px"><i id="indBarP" style="display:block;height:100%;background:var(--neg)"></i><i id="indBarI" style="display:block;height:100%;background:var(--warn)"></i></div>
+    <div class="tot">
+      <div><span class="mut sm"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--neg);margin-right:6px"></i>Seus gastos</span><br><b id="indProp">R$ 0,00</b> <span class="mut sm" id="indPropPct"></span></div>
+      <div><span class="mut sm"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:6px"></i>Indiretos</span><br><b id="indInd" class="warn">R$ 0,00</b> <span class="mut sm" id="indIndPct"></span></div>
+    </div>
+  </div>
 </div>
 <div class="card">
   <h2>Quem gasta comigo</h2>
@@ -1154,7 +1160,11 @@ function renderInd() {
   document.getElementById("indTot").textContent = brl(r.total);
   document.getElementById("indA").textContent = brl(r.sa); document.getElementById("indFx").textContent = brl(r.sf);
   document.getElementById("indN").textContent = r.pessoas.filter(function (x) { return x.nome !== "Não informado"; }).length;
-  document.getElementById("indSoma").textContent = "Seus gastos no mês (com fixos): " + brl(proprio) + " · Tudo somado: " + brl(proprio + r.total);
+  var tudo = proprio + r.total, pp = tudo > 0 ? Math.round(proprio / tudo * 100) : 0, pi = tudo > 0 ? 100 - pp : 0;
+  document.getElementById("indTudo").textContent = brl(tudo);
+  document.getElementById("indProp").textContent = brl(proprio); document.getElementById("indInd").textContent = brl(r.total);
+  document.getElementById("indPropPct").textContent = tudo > 0 ? pp + "%" : ""; document.getElementById("indIndPct").textContent = tudo > 0 ? pi + "%" : "";
+  document.getElementById("indBarP").style.width = pp + "%"; document.getElementById("indBarI").style.width = pi + "%";
   var max = r.pessoas.length ? r.pessoas[0].v : 1;
   document.getElementById("indQuem").innerHTML = r.pessoas.length ? r.pessoas.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / max * 100)) + '%;border-radius:6px;background:var(--ac);background-image:var(--aci,none)"></i></div></div>'; }).join("") : '<p class="vazio">Nenhum gasto indireto neste mês.</p>';
   renderIndF();
