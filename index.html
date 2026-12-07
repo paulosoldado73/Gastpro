@@ -130,6 +130,26 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 #gate p{margin:0;max-width:320px;line-height:1.45;color:#b9c4bd}
 #gate button{background:linear-gradient(135deg,#2fe37f,#14b866);color:#03140a;border:0;border-radius:14px;font-weight:700;font-size:16px;padding:14px 22px}
 #gate .sm{min-height:18px}
+
+.tab{display:none}.tab.on{display:block}
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#abas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#abas button{flex:1;width:auto;background:none;background-image:none;border:0;border-radius:0;color:var(--mut);font-size:11px;font-weight:600;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#abas button.on{color:var(--ac)}
+#abas svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;font-size:32px;line-height:1;z-index:41;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px -6px color-mix(in srgb,var(--ac) 60%,transparent)}
+#lcbk{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:none}
+#lcbk.on{display:block}
+#lancar{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:520px;margin:0 auto;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.35);transform:translateY(110%);transition:transform .25s ease}
+#lancar.on{transform:none}
+#lancar .card{border:0;background:none;background-image:none;padding:0;margin:0}
+#lancar .card h2{display:none}
+.seg{display:flex;gap:8px;margin-bottom:10px}
+.seg button{flex:1;background:var(--bg);background-image:none;color:var(--tx);border-color:var(--line)}
+.seg button.on{background:var(--ac);background-image:var(--aci,none);color:var(--acx);border-color:var(--ac)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));z-index:90;background:var(--card);border:1px solid var(--neg);color:var(--neg);padding:10px 16px;border-radius:12px;max-width:90%;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.toast.ok{border-color:var(--ac);color:var(--pos)}
+@media (prefers-reduced-motion:reduce){#lancar{transition:none}}
 </style>
 </head>
 <body>
@@ -143,10 +163,12 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 </div>
 <div id="syncSt" class="mut sm" style="margin:-6px 0 12px"></div>
 
+<section class="tab on" id="tab-inicio">
 <div class="card hero">
   <div class="mut">Saldo</div>
   <div class="saldo" id="saldo">R$ 0,00</div>
-  <div id="pend"></div>
+  <button class="btn2 sm" id="pendBt" style="margin:2px 0 8px;display:none" onclick="alternar('pend','pendBt','Ver o que falta receber e descontar','Esconder detalhes')">Ver o que falta receber e descontar</button>
+  <div id="pend" style="display:none"></div>
   <div class="tot">
     <div><span class="mut">Recebido</span><br><b class="pos" id="rec">R$ 0,00</b></div>
     <div><span class="mut">Gasto</span><br><b class="neg" id="gas">R$ 0,00</b></div>
@@ -155,45 +177,59 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 </div>
 
 <div class="card">
+  <h2>Últimos lançamentos</h2>
+  <div id="ult"></div>
+  <button class="btn2 sm" style="margin-top:6px" onclick="irAba('hist')">Ver tudo no histórico</button>
+</div>
+</section>
+<section class="tab" id="tab-fixos">
+<div class="card">
+  <h2>Entradas fixas</h2>
+  <div id="fixosE"></div>
+</div>
+<div class="card">
+  <h2>Gastos fixos</h2>
+  <div id="fixos"></div>
+</div>
+</section>
+<section class="tab" id="tab-comp">
+<div class="card">
   <h2>Comparativo entre meses</h2>
   <h3 style="margin-top:0">Gasto total por mês</h3>
   <div id="compTotal"></div>
   <h3>Gasto por categoria</h3>
-  <div id="compCat"></div>
+  <button class="btn2 sm" id="catBt" onclick="alternar('compCat','catBt','Ver tabela por categoria','Esconder tabela')">Ver tabela por categoria</button>
+  <div id="compCat" style="display:none;margin-top:8px"></div>
 </div>
-
+</section>
+<section class="tab" id="tab-hist">
 <div class="card">
-  <h2>Adicionar entrada</h2>
-  <div class="row"><input id="eDesc" placeholder="Descrição (ex.: salário)"></div>
-  <div class="row"><div><span class="lbl">Data e hora</span><input id="eData" type="datetime-local"></div></div>
-  <div class="row"><input id="eVal" inputmode="decimal" placeholder="Valor"><button onclick="addEntrada()">Adicionar</button></div>
+  <h2>Histórico</h2>
+  <div id="hist"></div>
 </div>
-
-<div class="card">
-  <h2>Adicionar entrada fixa</h2>
-  <div class="row"><input id="xDesc" placeholder="Descrição (ex.: salário, bolsa)"></div>
-  <div class="row"><input id="xVal" inputmode="decimal" placeholder="Valor por mês"></div>
-  <div class="row"><select id="xTipo" onchange="document.getElementById('xParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="xParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
-  <div class="row"><div><span class="lbl">Dia do mês em que o dinheiro chega (opcional)</span><input id="xDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 5"></div></div>
-  <div class="row"><input id="xIni" type="month"><button onclick="addFixoE()">Adicionar</button></div>
-  <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
-</div>
-
-<div class="card">
-  <h2>Categorias</h2>
-  <div class="row"><input id="cNome" placeholder="Nova categoria (ex.: comida)"><button onclick="addCategoria()">Criar</button></div>
-  <div id="cats"></div>
-</div>
-
-<div class="card">
+</section>
+</main>
+<button id="fab" aria-label="Lançar" onclick="abrirLancar()">+</button>
+<nav id="abas">
+  <button id="ab-inicio" class="on" onclick="irAba('inicio')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</button>
+  <button id="ab-fixos" onclick="irAba('fixos')"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Fixos</button>
+  <button id="ab-comp" onclick="irAba('comp')"><svg viewBox="0 0 24 24"><path d="M4 20V11"/><path d="M10 20V4"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>Comparar</button>
+  <button id="ab-hist" onclick="irAba('hist')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+</nav>
+<div id="lcbk" onclick="fecharLancar()"></div>
+<div id="lancar">
+  <div class="shh"><h2 style="margin:0">Lançar</h2><button class="ibtn" onclick="fecharLancar()" aria-label="Fechar">✕</button></div>
+  <div class="seg"><button id="sgG" class="on" onclick="lancarTipo('g')">Gasto</button><button id="sgE" onclick="lancarTipo('e')">Entrada</button></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Repete todo mês (fixo)</span><input type="checkbox" class="sw2" id="lFixo" onchange="lancarAtual()" style="flex:none;width:40px"></div>
+  <div id="fm-g"><div class="card">
   <h2>Adicionar gasto</h2>
   <div class="row"><select id="gCat"></select></div>
   <div class="row"><input id="gDesc" placeholder="Descrição (ex.: mercado)"></div>
   <div class="row"><div><span class="lbl">Data e hora</span><input id="gData" type="datetime-local"></div></div>
   <div class="row"><input id="gVal" inputmode="decimal" placeholder="Valor"><button onclick="addGasto()">Adicionar</button></div>
 </div>
-
-<div class="card">
+</div>
+  <div id="fm-gf" style="display:none"><div class="card">
   <h2>Adicionar gasto fixo</h2>
   <div class="row"><select id="fCat"></select></div>
   <div class="row"><input id="fDesc" placeholder="Descrição (ex.: aluguel, celular)"></div>
@@ -203,22 +239,26 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
   <div class="row"><input id="fIni" type="month"><button onclick="addFixo()">Adicionar</button></div>
   <div class="mut">O mês de início conta a partir dali; pode ser um mês passado.</div>
 </div>
-
-<div class="card">
-  <h2>Entradas fixas</h2>
-  <div id="fixosE"></div>
+</div>
+  <div id="fm-e" style="display:none"><div class="card">
+  <h2>Adicionar entrada</h2>
+  <div class="row"><input id="eDesc" placeholder="Descrição (ex.: salário)"></div>
+  <div class="row"><div><span class="lbl">Data e hora</span><input id="eData" type="datetime-local"></div></div>
+  <div class="row"><input id="eVal" inputmode="decimal" placeholder="Valor"><button onclick="addEntrada()">Adicionar</button></div>
+</div>
+</div>
+  <div id="fm-ef" style="display:none"><div class="card">
+  <h2>Adicionar entrada fixa</h2>
+  <div class="row"><input id="xDesc" placeholder="Descrição (ex.: salário, bolsa)"></div>
+  <div class="row"><input id="xVal" inputmode="decimal" placeholder="Valor por mês"></div>
+  <div class="row"><select id="xTipo" onchange="document.getElementById('xParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="xParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
+  <div class="row"><div><span class="lbl">Dia do mês em que o dinheiro chega (opcional)</span><input id="xDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 5"></div></div>
+  <div class="row"><input id="xIni" type="month"><button onclick="addFixoE()">Adicionar</button></div>
+  <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
+</div>
+</div>
 </div>
 
-<div class="card">
-  <h2>Gastos fixos</h2>
-  <div id="fixos"></div>
-</div>
-
-<div class="card">
-  <h2>Histórico</h2>
-  <div id="hist"></div>
-</div>
-</main>
 
 <div id="ov" onclick="if (event.target === this) fecharMenu()">
   <div id="pn">
@@ -226,6 +266,13 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
     <button class="mi" id="btnLogin" onclick="entrar()">Entrar com Google para sincronizar <span>→</span></button>
     <button class="mi" id="btnSair" style="display:none" onclick="sair()"><b id="syncEmail" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px"></b> <span>Sair</span></button>
     <div id="contaMsg" class="sm mut" style="margin:6px 4px 10px"></div>
+    <button class="mi" id="miCats" style="margin-bottom:8px" onclick="alternarCats()">Categorias <span>▸</span></button>
+    <div id="catsBox" style="display:none;margin-bottom:8px"><div class="card">
+  <h2>Categorias</h2>
+  <div class="row"><input id="cNome" placeholder="Nova categoria (ex.: comida)"><button onclick="addCategoria()">Criar</button></div>
+  <div id="cats"></div>
+</div>
+</div>
     <div id="rzBox" style="display:none;margin:0 0 6px">
       <button class="mi" id="rzBtn" style="color:var(--neg)" onclick="resetarPasso(1)">Resetar tudo da conta <span>⚠</span></button>
       <div id="rzP1" style="display:none;border:1px solid var(--neg);border-radius:14px;padding:14px;margin-top:8px">
@@ -308,11 +355,8 @@ function addGasto() {
   document.getElementById("gDesc").value = ""; document.getElementById("gVal").value = "";
   salvar(); render();
 }
-function alert_(msg) {
-  var el = document.getElementById("hist");
-  var aviso = document.createElement("div"); aviso.className = "vazio neg"; aviso.textContent = msg;
-  el.prepend(aviso); setTimeout(function () { aviso.remove(); }, 2500);
-}
+function toast(m, ok) { var t = document.createElement("div"); t.className = "toast" + (ok ? " ok" : ""); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+function alert_(msg) { toast(msg, false); }
 
 function render() {
   var rec = dados.entradas.reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixosE.reduce(function (s, f) { return s + totalFixo(f); }, 0);
@@ -933,6 +977,38 @@ document.getElementById("xIni").value = mesAtual();
 migrarIdentidade();
 aplicarTema();
 render();
+
+// ---- navegação ----
+var ABA = "inicio", LT = "g";
+function irAba(n) {
+  ABA = n;
+  ["inicio", "fixos", "comp", "hist"].forEach(function (t) { document.getElementById("tab-" + t).classList.toggle("on", t === n); document.getElementById("ab-" + t).classList.toggle("on", t === n); });
+  window.scrollTo(0, 0);
+}
+function alternar(id, btn, a, b) { var e = document.getElementById(id), x = document.getElementById(btn), abrir = e.style.display === "none"; e.style.display = abrir ? "block" : "none"; x.textContent = abrir ? b : a; }
+function alternarCats() { var b = document.getElementById("catsBox"), m = document.getElementById("miCats"), abrir = b.style.display === "none"; b.style.display = abrir ? "block" : "none"; m.classList.toggle("on", abrir); }
+function lancarTipo(t) { LT = t; lancarAtual(); }
+function lancarAtual() {
+  var id = LT + (document.getElementById("lFixo").checked ? "f" : "");
+  ["g", "gf", "e", "ef"].forEach(function (k) { document.getElementById("fm-" + k).style.display = k === id ? "block" : "none"; });
+  document.getElementById("sgG").classList.toggle("on", LT === "g"); document.getElementById("sgE").classList.toggle("on", LT === "e");
+}
+function abrirLancar() { document.getElementById("lFixo").checked = ABA === "fixos"; preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
+function fecharLancar() { document.getElementById("lcbk").classList.remove("on"); document.getElementById("lancar").classList.remove("on"); }
+function totalLanc() { return dados.entradas.length + dados.gastos.length + dados.fixos.length + (dados.fixosE || []).length; }
+["addEntrada", "addGasto", "addFixo", "addFixoE"].forEach(function (n) {
+  var o = window[n]; if (typeof o !== "function") return;
+  window[n] = function () { var a = totalLanc(); o.apply(this, arguments); if (totalLanc() > a) { fecharLancar(); toast("Lançado", true); } };
+});
+function ultimos() {
+  var l = dados.entradas.map(function (e) { return { t: "e", desc: e.desc, v: e.valor, ts: e.ts, cat: "Entrada" }; }).concat(dados.gastos.map(function (g) { return { t: "g", desc: g.desc, v: g.valor, ts: g.ts, cat: g.cat }; }));
+  l.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }); l = l.slice(0, 5);
+  var el = document.getElementById("ult");
+  el.innerHTML = l.length ? l.map(function (x) { return '<div class="item"><span>' + esc(x.desc) + '<br><span class="mut sm">' + quando(x.ts) + " · " + esc(x.cat) + '</span></span><b class="' + (x.t === "e" ? "pos" : "neg") + '">' + (x.t === "e" ? "+ " : "− ") + brl(x.v) + "</b></div>"; }).join("") : '<div class="vazio">Nada lançado ainda. Toque no + para começar.</div>';
+  document.getElementById("pendBt").style.display = document.getElementById("pend").innerHTML.trim() ? "" : "none";
+}
+var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); };
+ultimos();
 carregarDownloads();
 iniciarArrasto("sv"); iniciarArrasto("hue");
 document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null) render(); });
