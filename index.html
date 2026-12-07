@@ -657,7 +657,7 @@ function juntar(a, b) {
   });
   o.tema = a.tema || b.tema; o.identidade = a.identidade || b.identidade;
   o.temas = [];
-  [a.temas, b.temas].forEach(function (l) { (l || []).forEach(function (x) { if (o.temas.length < 3 && !o.temas.some(function (y) { return JSON.stringify(y) === JSON.stringify(x); })) o.temas.push(x); }); });
+  [a.temas, b.temas].forEach(function (l) { (l || []).forEach(function (x) { if (o.temas.length < MAXT && !o.temas.some(function (y) { return JSON.stringify(y) === JSON.stringify(x); })) o.temas.push(x); }); });
   return o;
 }
 function aplicarRemoto(r) {
@@ -815,7 +815,7 @@ var SUGS = [
   { n: "Lavanda", t: { bg: "#f4f1fb", card: "#ffffff", tx: "#251f36", ac: "#6a4fd1", neg: "#b83a55", pos: "#2a8a63", warn: "#b7791f", blue: "#2f62c0", grad: { bg: { c2: "#e3d8f7", dir: "180deg" }, ac: { c2: "#8c6cf0", dir: "135deg" } } } },
   { n: "Grafite", t: { bg: "#1a1b1d", card: "#262729", tx: "#ececec", ac: "#9aa4b2", neg: "#e0806f", pos: "#7cc9a4", warn: "#e5b53b", blue: "#6aa5ee" } }
 ];
-var apTema = null, LIM = "Limite de 3 temas. Apague ou atualize um para criar outro.";
+var MAXT = 10, apTema = null, LIM = "Limite de " + MAXT + " temas. Apague ou atualize um para criar outro.";
 function abrirMenu() { document.getElementById("ov").classList.add("on"); if (document.getElementById("corPn").style.display !== "none") renderCores(); }
 function fecharMenu() { document.getElementById("ov").classList.remove("on"); }
 function alternarCores() {
@@ -835,7 +835,7 @@ function migrarIdentidade() {
   if (tt && Object.keys(tt).length) {
     if (!dados.temas) dados.temas = [];
     var ja = dados.temas.some(function (x) { return JSON.stringify(x.t) === JSON.stringify(tt); });
-    if (!ja && dados.temas.length < 3) dados.temas.push({ n: "Anterior", t: tt });
+    if (!ja && dados.temas.length < MAXT) dados.temas.push({ n: "Anterior", t: tt });
   }
   delete dados.tema; dados.identidade = 1;
   try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {}
@@ -945,10 +945,10 @@ function renderSugs() {
 }
 function usarSugestao(i) { dados.tema = clonar(SUGS[i].t); aplicarTema(); salvar(); renderCores(); }
 function faixa(t) { return '<div class="sw">' + ["bg", "card", "ac", "pos", "neg"].map(function (k) { return '<i style="background:' + (t[k] || DEF[k]) + '"></i>'; }).join("") + "</div>"; }
-function msgTema(t) { var m = document.getElementById("tMsg"); m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = (dados.temas || []).length >= 3 ? LIM : ""; }, 2500); }
+function msgTema(t) { var m = document.getElementById("tMsg"); m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = (dados.temas || []).length >= MAXT ? LIM : ""; }, 2500); }
 function renderTemas() {
   var l = dados.temas || [], atual = JSON.stringify(dados.tema || GASTPRO);
-  document.getElementById("tcount").textContent = "(" + l.length + " de 3)";
+  document.getElementById("tcount").textContent = "(" + l.length + " de " + MAXT + ")";
   document.getElementById("temas").innerHTML = l.length ? l.map(function (x, i) {
     var em = JSON.stringify(x.t) === atual, ap = apTema === i;
     return '<div class="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(x.n) + "</b>" + (em ? '<span class="pos sm">em uso</span>' : "") + "</div>" + faixa(x.t) +
@@ -960,7 +960,7 @@ function renderTemas() {
 }
 function salvarTema() {
   if (!dados.temas) dados.temas = [];
-  if (dados.temas.length >= 3) return;
+  if (dados.temas.length >= MAXT) return;
   dados.temas.push({ n: gv("tNome").trim() || "Tema " + (dados.temas.length + 1), t: clonar(dados.tema || GASTPRO) });
   document.getElementById("tNome").value = "";
   salvar(); renderTemas(); msgTema("Tema salvo.");
