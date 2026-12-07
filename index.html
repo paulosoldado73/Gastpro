@@ -176,6 +176,9 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   </div>
 </div>
 
+<div class="card" onclick="irAba('ind')" style="cursor:pointer">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="mut sm">Gastos indiretos no mês</div><b class="warn" id="indMini" style="font-size:20px">R$ 0,00</b></div><span class="mut">Ver ›</span></div>
+</div>
 <div class="card">
   <h2>Últimos lançamentos</h2>
   <div id="ult"></div>
@@ -190,6 +193,31 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div class="card">
   <h2>Gastos fixos</h2>
   <div id="fixos"></div>
+</div>
+</section>
+<section class="tab" id="tab-ind">
+<div class="card hero">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="mut">Gastos indiretos</div><input id="indMesIn" type="month" style="flex:none;width:auto;padding:6px 10px" onchange="indMes = this.value || null; render()"></div>
+  <div class="mut sm">O que outras pessoas gastam com você</div>
+  <div class="saldo warn" id="indTot" style="margin-top:6px">R$ 0,00</div>
+  <div class="tot" style="margin-top:6px">
+    <div><span class="mut">Avulsos</span><br><b id="indA">R$ 0,00</b></div>
+    <div><span class="mut">Fixos</span><br><b id="indFx">R$ 0,00</b></div>
+    <div><span class="mut">Pessoas</span><br><b id="indN">0</b></div>
+  </div>
+  <div class="mut sm" id="indSoma" style="margin-top:10px"></div>
+</div>
+<div class="card">
+  <h2>Quem gasta comigo</h2>
+  <div id="indQuem"></div>
+</div>
+<div class="card">
+  <h2>Fixos indiretos</h2>
+  <div id="indF"></div>
+</div>
+<div class="card">
+  <h2>Lançamentos do mês</h2>
+  <div id="indL"></div>
 </div>
 </section>
 <section class="tab" id="tab-comp">
@@ -213,13 +241,14 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <nav id="abas">
   <button id="ab-inicio" class="on" onclick="irAba('inicio')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</button>
   <button id="ab-fixos" onclick="irAba('fixos')"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Fixos</button>
+  <button id="ab-ind" onclick="irAba('ind')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 14c2 .6 3.5 2.6 3.5 6"/></svg>Indiretos</button>
   <button id="ab-comp" onclick="irAba('comp')"><svg viewBox="0 0 24 24"><path d="M4 20V11"/><path d="M10 20V4"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>Comparar</button>
   <button id="ab-hist" onclick="irAba('hist')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
 </nav>
 <div id="lcbk" onclick="fecharLancar()"></div>
 <div id="lancar">
   <div class="shh"><h2 style="margin:0">Lançar</h2><button class="ibtn" onclick="fecharLancar()" aria-label="Fechar">✕</button></div>
-  <div class="seg"><button id="sgG" class="on" onclick="lancarTipo('g')">Gasto</button><button id="sgE" onclick="lancarTipo('e')">Entrada</button></div>
+  <div class="seg"><button id="sgG" class="on" onclick="lancarTipo('g')">Gasto</button><button id="sgE" onclick="lancarTipo('e')">Entrada</button><button id="sgI" onclick="lancarTipo('i')">Indireto</button></div>
   <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Repete todo mês (fixo)</span><input type="checkbox" class="sw2" id="lFixo" onchange="lancarAtual()" style="flex:none;width:40px"></div>
   <div id="fm-g"><div class="card">
   <h2>Adicionar gasto</h2>
@@ -247,6 +276,26 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="row"><input id="eVal" inputmode="decimal" placeholder="Valor"><button onclick="addEntrada()">Adicionar</button></div>
 </div>
 </div>
+    <div id="fm-i" style="display:none"><div class="card">
+    <h2>Gasto indireto</h2>
+    <div class="mut sm" style="margin-bottom:8px">Algo que outra pessoa pagou por você. Não mexe no seu saldo.</div>
+    <div class="row"><input id="ndDesc" placeholder="O que foi (ex.: almoço, presente)"></div>
+    <div class="row"><input id="ndQuem" list="quemLista" placeholder="Quem pagou (ex.: mãe, Lucas)"></div>
+    <div class="row"><div><span class="lbl">Data e hora</span><input id="ndData" type="datetime-local"></div></div>
+    <div class="row"><input id="ndVal" inputmode="decimal" placeholder="Valor"><button onclick="addInd()">Adicionar</button></div>
+  </div></div>
+  <div id="fm-if" style="display:none"><div class="card">
+    <h2>Gasto indireto fixo</h2>
+    <div class="mut sm" style="margin-bottom:8px">Algo que outra pessoa paga por você todo mês. Não mexe no seu saldo.</div>
+    <div class="row"><input id="niDesc" placeholder="Descrição (ex.: plano de celular)"></div>
+    <div class="row"><input id="niQuem" list="quemLista" placeholder="Quem paga (ex.: pai)"></div>
+    <div class="row"><input id="niVal" inputmode="decimal" placeholder="Valor por mês"></div>
+    <div class="row"><select id="niTipo" onchange="document.getElementById('niParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="niParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
+    <div class="row"><div><span class="lbl">Dia do mês (opcional)</span><input id="niDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 10"></div></div>
+    <div class="row"><input id="niIni" type="month"><button onclick="addIndF()">Adicionar</button></div>
+    <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
+  </div></div>
+  <datalist id="quemLista"></datalist>
   <div id="fm-ef" style="display:none"><div class="card">
   <h2>Adicionar entrada fixa</h2>
   <div class="row"><input id="xDesc" placeholder="Descrição (ex.: salário, bolsa)"></div>
@@ -320,7 +369,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 var KEY = "gastos-v1";
 var dados = { entradas: [], categorias: [], gastos: [] };
 try { var salvo = localStorage.getItem(KEY); if (salvo) dados = JSON.parse(salvo); } catch (e) {}
-if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = [];
+if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = [];
 function salvar() { dados.v = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {} empurrar(); }
 function brl(n) { return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
 function num(t) { var v = parseFloat(String(t).replace(/\./g, "").replace(",", ".")); return isNaN(v) ? null : v; }
@@ -435,11 +484,11 @@ function apagarFixo(id) {
 }
 
 // ---- gastos fixos ----
-var editando = null, edReg = null, apReg = null, apFx = null, editandoE = null, apFxE = null;
+var editando = null, edReg = null, apReg = null, apFx = null, editandoE = null, apFxE = null, editandoI = null, apFxI = null, apInd = null, indMes = null;
 function gv(id) { return document.getElementById(id).value; }
 function agora() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
 function lerData(id) { var t = new Date(gv(id)).getTime(); return isNaN(t) ? Date.now() : t; }
-function preencheDatas() { ["eData", "gData"].forEach(function (id) { var el = document.getElementById(id); if (!el.value) el.value = agora(); }); }
+function preencheDatas() { ["eData", "gData", "ndData"].forEach(function (id) { var el = document.getElementById(id); if (!el.value) el.value = agora(); }); }
 function mesAtual() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function idx(m) { var p = m.split("-"); return +p[0] * 12 + +p[1] - 1; }
 function mesFmt(m) { return m.slice(5) + "/" + m.slice(0, 4); }
@@ -514,6 +563,7 @@ function formEditFixo(f, e) {
   }
   return '<div style="margin-top:8px">' +
     '<div class="row"><div><span class="lbl">Descrição</span><input id="efDesc" value="' + esc(f.desc) + '"></div></div>' + cs +
+    (e === 2 ? '<div class="row"><div><span class="lbl">Quem paga</span><input id="efQuem" list="quemLista" value="' + esc(f.quem || "") + '"></div></div>' : "") +
     '<div class="row"><div><span class="lbl">Valor por mês</span><input id="efVal" inputmode="decimal" value="' + String(atual).replace(".", ",") + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Se mudar o valor, ele vale…</span><select id="efModo"><option value="mes">a partir deste mês</option><option value="todos">em todos os meses (corrigir)</option></select></div></div>' +
     '<div class="row"><div><span class="lbl">Dia do mês (opcional)</span><input id="efDia" type="number" min="1" max="31" inputmode="numeric" value="' + (f.dia || "") + '"></div></div>' +
@@ -522,10 +572,10 @@ function formEditFixo(f, e) {
     '<div class="row"><div><span class="lbl">Mês de início</span><input id="efIni" type="month" value="' + f.inicio + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Último mês (opcional; vazio = continua)</span><input id="efFim" type="month" value="' + (f.fim || "") + '"></div></div>' +
     '<div id="efErr" class="neg sm"></div>' +
-    '<div class="acoes"><button onclick="salvarEdicao(' + (e ? 1 : 0) + ',' + f.id + ')">Salvar</button><button class="btn2" onclick="editando=null;editandoE=null;render()">Cancelar</button></div></div>';
+    '<div class="acoes"><button onclick="salvarEdicao(' + (e || 0) + ',' + f.id + ')">Salvar</button><button class="btn2" onclick="editando=null;editandoE=null;editandoI=null;render()">Cancelar</button></div></div>';
 }
 function salvarEdicao(e, id) {
-  var f = (e ? acharE : achar)(id), erro = document.getElementById("efErr");
+  var f = (e === 2 ? acharI : e ? acharE : achar)(id), erro = document.getElementById("efErr");
   var v = num(gv("efVal")), tipo = gv("efTipo"), n = parseInt(gv("efParc"), 10), ini = gv("efIni") || f.inicio, fim = gv("efFim") || null, dia = parseInt(gv("efDia"), 10);
   if (v === null || v <= 0) { erro.textContent = "Informe um valor maior que zero."; return; }
   if (tipo === "p" && (!n || n < 2)) { erro.textContent = "Informe o número (2 ou mais)."; return; }
@@ -533,6 +583,7 @@ function salvarEdicao(e, id) {
   var hoje = mesAtual(), atual = valorNoMes(f, hoje < f.inicio ? f.inicio : hoje);
   f.desc = gv("efDesc").trim() || f.desc;
   if (!e) f.cat = gv("efCat");
+  if (e === 2) f.quem = gv("efQuem").trim();
   f.dia = (dia >= 1 && dia <= 31) ? dia : null;
   f.parcelas = tipo === "p" ? n : null;
   f.inicio = ini; f.fim = fim;
@@ -545,7 +596,7 @@ function salvarEdicao(e, id) {
       f.valores.sort(function (a, b) { return a.de < b.de ? -1 : 1; });
     }
   }
-  editando = null; editandoE = null; salvar(); render();
+  editando = null; editandoE = null; editandoI = null; salvar(); render();
 }
 function addFixo() {
   var cat = gv("fCat"), v = num(gv("fVal")), tipo = gv("fTipo"), n = parseInt(gv("fParc"), 10), ini = gv("fIni") || mesAtual(), dia = parseInt(gv("fDia"), 10);
@@ -641,12 +692,12 @@ function renderComp() {
 // ---- sincronização com a conta ----
 var FLAG = "gastos-sync", sync = { ref: null, pronto: false, enviando: false, pendente: false, timer: null };
 function setSt(t, erro) { var el = document.getElementById("syncSt"); el.textContent = t; el.className = "sm " + (erro ? "neg" : "mut"); }
-function temDados(d) { return !!(d.entradas.length || d.gastos.length || d.fixos.length || (d.fixosE || []).length || d.categorias.length); }
+function temDados(d) { return !!(d.entradas.length || d.gastos.length || d.fixos.length || (d.fixosE || []).length || (d.ind || []).length || (d.indF || []).length || d.categorias.length); }
 function clonar(o) { return JSON.parse(JSON.stringify(o)); }
 function marcar() { try { localStorage.setItem(FLAG, "1"); } catch (e) {} }
 function foiLigado() { try { return localStorage.getItem(FLAG) === "1"; } catch (e) { return false; } }
 function juntar(a, b) {
-  var o = { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [] }, vistos = {};
+  var o = { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [] }, vistos = {};
   function add(lista, x, k) { var key = k + JSON.stringify(x); if (!vistos[key]) { vistos[key] = 1; lista.push(x); } }
   [a, b].forEach(function (d) {
     (d.entradas || []).forEach(function (x) { add(o.entradas, x, "e"); });
@@ -654,6 +705,8 @@ function juntar(a, b) {
     (d.categorias || []).forEach(function (c) { if (o.categorias.indexOf(c) === -1) o.categorias.push(c); });
     (d.fixos || []).forEach(function (f) { if (!o.fixos.some(function (y) { return y.id === f.id; })) o.fixos.push(f); });
     (d.fixosE || []).forEach(function (f) { if (!o.fixosE.some(function (y) { return y.id === f.id; })) o.fixosE.push(f); });
+    (d.ind || []).forEach(function (x) { if (!o.ind.some(function (y) { return y.id === x.id; })) o.ind.push(x); });
+    (d.indF || []).forEach(function (f) { if (!o.indF.some(function (y) { return y.id === f.id; })) o.indF.push(f); });
   });
   o.tema = a.tema || b.tema; o.identidade = a.identidade || b.identidade;
   o.temas = [];
@@ -661,9 +714,9 @@ function juntar(a, b) {
   return o;
 }
 function aplicarRemoto(r) {
-  dados = clonar(r.dados); if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; dados.v = r.v;
+  dados = clonar(r.dados); if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; dados.v = r.v;
   try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {}
-  migrarIdentidade(); edReg = apReg = apFx = editando = editandoE = apFxE = null; marcar(); aplicarTema(); render(); setSt("Sincronizado com a sua conta");
+  migrarIdentidade(); edReg = apReg = apFx = editando = editandoE = apFxE = editandoI = apFxI = apInd = null; marcar(); aplicarTema(); render(); setSt("Sincronizado com a sua conta");
 }
 function empurrar() {
   if (!sync.ref || !sync.pronto) return;
@@ -743,7 +796,7 @@ function resetarPasso(n) {
 }
 function resetarConta() {
   resetarPasso(0);
-  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [] }, v: Date.now() });
+  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [] }, v: Date.now() });
   empurrar(); fecharMenu();
   msgConta("Tudo foi apagado desta conta.");
 }
@@ -1018,7 +1071,7 @@ render();
 var ABA = "inicio", LT = "g";
 function irAba(n) {
   ABA = n;
-  ["inicio", "fixos", "comp", "hist"].forEach(function (t) { document.getElementById("tab-" + t).classList.toggle("on", t === n); document.getElementById("ab-" + t).classList.toggle("on", t === n); });
+  ["inicio", "fixos", "ind", "comp", "hist"].forEach(function (t) { document.getElementById("tab-" + t).classList.toggle("on", t === n); document.getElementById("ab-" + t).classList.toggle("on", t === n); });
   window.scrollTo(0, 0);
 }
 function alternar(id, btn, a, b) { var e = document.getElementById(id), x = document.getElementById(btn), abrir = e.style.display === "none"; e.style.display = abrir ? "block" : "none"; x.textContent = abrir ? b : a; }
@@ -1026,13 +1079,13 @@ function alternarCats() { var b = document.getElementById("catsBox"), m = docume
 function lancarTipo(t) { LT = t; lancarAtual(); }
 function lancarAtual() {
   var id = LT + (document.getElementById("lFixo").checked ? "f" : "");
-  ["g", "gf", "e", "ef"].forEach(function (k) { document.getElementById("fm-" + k).style.display = k === id ? "block" : "none"; });
-  document.getElementById("sgG").classList.toggle("on", LT === "g"); document.getElementById("sgE").classList.toggle("on", LT === "e");
+  ["g", "gf", "e", "ef", "i", "if"].forEach(function (k) { document.getElementById("fm-" + k).style.display = k === id ? "block" : "none"; });
+  document.getElementById("sgG").classList.toggle("on", LT === "g"); document.getElementById("sgE").classList.toggle("on", LT === "e"); document.getElementById("sgI").classList.toggle("on", LT === "i");
 }
-function abrirLancar() { document.getElementById("lFixo").checked = ABA === "fixos"; preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
+function abrirLancar() { if (ABA === "ind") LT = "i"; else if (LT === "i") LT = "g"; document.getElementById("lFixo").checked = ABA === "fixos"; preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
 function fecharLancar() { document.getElementById("lcbk").classList.remove("on"); document.getElementById("lancar").classList.remove("on"); }
-function totalLanc() { return dados.entradas.length + dados.gastos.length + dados.fixos.length + (dados.fixosE || []).length; }
-["addEntrada", "addGasto", "addFixo", "addFixoE"].forEach(function (n) {
+function totalLanc() { return dados.entradas.length + dados.gastos.length + dados.fixos.length + (dados.fixosE || []).length + dados.ind.length + dados.indF.length; }
+["addEntrada", "addGasto", "addFixo", "addFixoE", "addInd", "addIndF"].forEach(function (n) {
   var o = window[n]; if (typeof o !== "function") return;
   window[n] = function () { var a = totalLanc(); o.apply(this, arguments); if (totalLanc() > a) { fecharLancar(); toast("Lançado", true); } };
 });
@@ -1043,8 +1096,78 @@ function ultimos() {
   el.innerHTML = l.length ? l.map(function (x) { return '<div class="item"><span>' + esc(x.desc) + '<br><span class="mut sm">' + quando(x.ts) + " · " + esc(x.cat) + '</span></span><b class="' + (x.t === "e" ? "pos" : "neg") + '">' + (x.t === "e" ? "+ " : "− ") + brl(x.v) + "</b></div>"; }).join("") : '<div class="vazio">Nada lançado ainda. Toque no + para começar.</div>';
   document.getElementById("pendBt").style.display = document.getElementById("pend").innerHTML.trim() ? "" : "none";
 }
-var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); };
-ultimos();
+
+// ---- gastos indiretos (o que outras pessoas gastam comigo) ----
+function indMesSel() { return indMes || mesAtual(); }
+function acharI(id) { return dados.indF.filter(function (x) { return x.id === id; })[0]; }
+function addInd() {
+  var v = num(gv("ndVal"));
+  if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
+  dados.ind.push({ id: Date.now(), desc: gv("ndDesc").trim() || "Gasto indireto", quem: gv("ndQuem").trim(), valor: v, ts: lerData("ndData") });
+  ["ndDesc", "ndQuem", "ndData", "ndVal"].forEach(function (id) { document.getElementById(id).value = ""; });
+  salvar(); render();
+}
+function addIndF() {
+  var v = num(gv("niVal")), tipo = gv("niTipo"), n = parseInt(gv("niParc"), 10), ini = gv("niIni") || mesAtual(), dia = parseInt(gv("niDia"), 10);
+  if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
+  if (tipo === "p" && (!n || n < 2)) { alert_("Informe o número de meses (2 ou mais)."); return; }
+  dados.indF.push({ id: Date.now(), desc: gv("niDesc").trim() || "Gasto indireto fixo", quem: gv("niQuem").trim(), inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }] });
+  ["niDesc", "niQuem", "niVal", "niParc", "niDia"].forEach(function (id) { document.getElementById(id).value = ""; });
+  salvar(); render();
+}
+function apagarInd(id) {
+  if (apInd !== id) { apInd = id; render(); return; }
+  dados.ind = dados.ind.filter(function (x) { return x.id !== id; }); apInd = null; salvar(); render();
+}
+function encerrarI(id) { var f = acharI(id), m = mesAtual(); f.fim = m < f.inicio ? f.inicio : m; salvar(); render(); }
+function apagarIndF(id) {
+  if (apFxI !== id) { apFxI = id; render(); return; }
+  dados.indF = dados.indF.filter(function (f) { return f.id !== id; }); apFxI = null; if (editandoI === id) editandoI = null; salvar(); render();
+}
+function indResumo(m) {
+  var av = dados.ind.filter(function (x) { return chaveMes(x.ts) === m; }), fx = dados.indF.filter(function (f) { return mesesAtivos(f).indexOf(m) !== -1; });
+  var sa = av.reduce(function (s, x) { return s + x.valor; }, 0), sf = fx.reduce(function (s, f) { return s + valorNoMes(f, m); }, 0), pes = {};
+  function p(q, v) { var k = (q || "").trim().toLowerCase() || "?"; if (!pes[k]) pes[k] = { nome: (q || "").trim() || "Não informado", v: 0 }; pes[k].v += v; }
+  av.forEach(function (x) { p(x.quem, x.valor); }); fx.forEach(function (f) { p(f.quem, valorNoMes(f, m)); });
+  return { av: av, fx: fx, sa: sa, sf: sf, total: sa + sf, pessoas: Object.keys(pes).map(function (k) { return pes[k]; }).sort(function (a, b) { return b.v - a.v; }) };
+}
+function renderIndF() {
+  var el = document.getElementById("indF"), hoje = mesAtual();
+  if (!dados.indF.length) { el.innerHTML = '<p class="vazio">Nenhum gasto indireto fixo ainda.</p>'; return; }
+  el.innerHTML = dados.indF.map(function (f) {
+    var meses = mesesAtivos(f), atual = valorNoMes(f, hoje < f.inicio ? f.inicio : hoje), st;
+    var fim = f.parcelas && idx(hoje) > idx(f.inicio) + f.parcelas - 1;
+    if (f.fim) st = "encerrado em " + mesFmt(f.fim);
+    else if (f.inicio > hoje) st = "começa em " + mesFmt(f.inicio);
+    else if (f.parcelas) st = fim ? "concluído" : "mês " + meses.length + "/" + f.parcelas;
+    else st = "todo mês";
+    var apF = '<button class="btn2" onclick="apagarIndF(' + f.id + ')">' + (apFxI === f.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apFxI === f.id ? '<button class="btn2" onclick="apFxI=null;render()">Cancelar</button>' : "");
+    var acoes = editandoI === f.id ? formEditFixo(f, 2) : '<div class="acoes"><button class="btn2" onclick="editandoI=' + f.id + ';editando=null;editandoE=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarI(' + f.id + ')">Encerrar</button>') + apF + "</div>";
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
+  }).join("");
+}
+function renderInd() {
+  var m = indMesSel(), r = indResumo(m), hoje = indResumo(mesAtual());
+  var proprio = dados.gastos.filter(function (g) { return chaveMes(g.ts) === m; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return mesesAtivos(f).indexOf(m) !== -1; }).reduce(function (s, f) { return s + valorNoMes(f, m); }, 0);
+  document.getElementById("indMini").textContent = brl(hoje.total);
+  document.getElementById("indMesIn").value = m;
+  document.getElementById("indTot").textContent = brl(r.total);
+  document.getElementById("indA").textContent = brl(r.sa); document.getElementById("indFx").textContent = brl(r.sf);
+  document.getElementById("indN").textContent = r.pessoas.filter(function (x) { return x.nome !== "Não informado"; }).length;
+  document.getElementById("indSoma").textContent = "Seus gastos no mês (com fixos): " + brl(proprio) + " · Tudo somado: " + brl(proprio + r.total);
+  var max = r.pessoas.length ? r.pessoas[0].v : 1;
+  document.getElementById("indQuem").innerHTML = r.pessoas.length ? r.pessoas.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / max * 100)) + '%;border-radius:6px;background:var(--ac);background-image:var(--aci,none)"></i></div></div>'; }).join("") : '<p class="vazio">Nenhum gasto indireto neste mês.</p>';
+  renderIndF();
+  var l = r.av.slice().sort(function (a, b) { return b.ts - a.ts; });
+  document.getElementById("indL").innerHTML = l.length ? l.map(function (x) {
+    var ap = '<button class="btn2" onclick="apagarInd(' + x.id + ')">' + (apInd === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apInd === x.id ? '<button class="btn2" onclick="apInd=null;render()">Cancelar</button>' : "");
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + (x.quem ? esc(x.quem) + " · " : "") + quando(x.ts) + '</span></div><b class="warn">' + brl(x.valor) + '</b></div><div class="acoes">' + ap + "</div></div>";
+  }).join("") : '<p class="vazio">Nenhum lançamento avulso neste mês.</p>';
+  var nomes = {}; dados.ind.concat(dados.indF).forEach(function (x) { if (x.quem) nomes[x.quem] = 1; });
+  document.getElementById("quemLista").innerHTML = Object.keys(nomes).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
+}
+var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); renderInd(); };
+ultimos(); renderInd();
 carregarDownloads();
 iniciarArrasto("sv"); iniciarArrasto("hue");
 document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null) render(); });
