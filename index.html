@@ -215,6 +215,9 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 <div id="ov" onclick="if (event.target === this) fecharMenu()">
   <div id="pn">
     <div class="top" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Configurações</h2><button class="ibtn" onclick="fecharMenu()" aria-label="Fechar">✕</button></div>
+    <button class="mi" id="btnLogin" onclick="entrar()">Entrar com Google para sincronizar <span>→</span></button>
+    <button class="mi" id="btnSair" style="display:none" onclick="sair()"><b id="syncEmail" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px"></b> <span>Sair</span></button>
+    <div id="contaMsg" class="sm mut" style="margin:6px 4px 10px"></div>
     <button class="mi" onclick="exportar()">Exportar dados <span>↓</span></button>
     <button class="mi" onclick="document.getElementById('impArq').click()">Importar dados <span>↑</span></button>
     <input type="file" id="impArq" accept=".json,application/json" style="display:none" onchange="importarArq(this)">
@@ -626,18 +629,50 @@ function onRemoto(snap) {
   if (!sync.pronto) { sync.pronto = true; primeiraConexao(r); return; }
   if (r && r.dados && r.v > (dados.v || 0)) aplicarRemoto(r);
 }
+var FBCFG = { apiKey: "AIzaSyD6leMlCCB8VUgsdxMHNUhq6JxZM9dZTk0", authDomain: "gastpro-7b75c.firebaseapp.com", projectId: "gastpro-7b75c", storageBucket: "gastpro-7b75c.firebasestorage.app", messagingSenderId: "39876702207", appId: "1:39876702207:web:1d62586c29096747adc1ca" };
+var FBV = "10.12.2", FB = { auth: null, db: null };
+function carregarJs(u) { return new Promise(function (ok, no) { var e = document.createElement("script"); e.src = u; e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
+function msgConta(t, erro) { var el = document.getElementById("contaMsg"); if (el) { el.textContent = t || ""; el.className = "sm " + (erro ? "neg" : "mut"); } }
+function mostrarConta(u) {
+  document.getElementById("btnLogin").style.display = u ? "none" : "flex";
+  document.getElementById("btnSair").style.display = u ? "flex" : "none";
+  document.getElementById("syncEmail").textContent = u ? (u.email || "Conta Google") : "";
+}
+function conectar(u) {
+  clearTimeout(sync.timer); if (sync.unsub) { try { sync.unsub(); } catch (e) {} }
+  sync.pronto = false; sync.enviando = false; sync.pendente = false;
+  mostrarConta(u); setSt("Conectando à sua conta…");
+  sync.timer = setTimeout(function () { setSt("Ainda sem conexão com a conta. Os dados ficam salvos neste aparelho.", true); }, 10000);
+  sync.ref = FB.db.collection("usuarios").doc(u.uid);
+  sync.unsub = sync.ref.onSnapshot(onRemoto, function (e) { clearTimeout(sync.timer); setSt("Sem sincronização (" + (e && e.code ? e.code : "erro") + "). Os dados ficam salvos neste aparelho.", true); });
+}
+function desconectar() {
+  clearTimeout(sync.timer); if (sync.unsub) { try { sync.unsub(); } catch (e) {} sync.unsub = null; }
+  sync.ref = null; sync.pronto = false; mostrarConta(null);
+  setSt("Só neste aparelho. Entre com o Google nas configurações para sincronizar.");
+}
+function entrar() {
+  if (!FB.auth) { msgConta("O login ainda está carregando ou você está sem internet. Tente de novo em instantes.", true); return; }
+  msgConta("Abrindo o login do Google…");
+  var p = new firebase.auth.GoogleAuthProvider();
+  FB.auth.signInWithPopup(p).then(function () { msgConta(""); }).catch(function (e) {
+    var c = e && e.code;
+    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") { FB.auth.signInWithRedirect(p); return; }
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") { msgConta("Login cancelado."); return; }
+    msgConta("Não consegui entrar (" + (c || "erro") + ").", true);
+  });
+}
+function sair() { if (FB.auth) FB.auth.signOut().then(function () { msgConta("Você saiu. Os dados continuam salvos neste aparelho."); }); }
 async function iniciarSync() {
-  setSt("Só neste aparelho");
+  setSt("Só neste aparelho. Entre com o Google nas configurações para sincronizar.");
   try {
-    if (!window.claude || !window.claude.use) return;
-    var db = await window.claude.use("db"), user = await window.claude.use("user");
-    if (!db || !user) return;
-    var id = await user.id();
-    if (!id) return;
-    setSt("Conectando à sua conta…");
-    sync.timer = setTimeout(function () { setSt("Ainda sem conexão com a conta. Os dados ficam salvos neste aparelho.", true); }, 10000);
-    sync.ref = db.collection("data/users/" + id).doc("gastos");
-    sync.ref.onSnapshot(onRemoto, function (e) { clearTimeout(sync.timer); setSt("Sem sincronização (" + (e && e.code ? e.code : "erro") + "). Os dados ficam salvos neste aparelho.", true); });
+    var B = "https://www.gstatic.com/firebasejs/" + FBV + "/";
+    await carregarJs(B + "firebase-app-compat.js");
+    await Promise.all([carregarJs(B + "firebase-auth-compat.js"), carregarJs(B + "firebase-firestore-compat.js")]);
+    firebase.initializeApp(FBCFG);
+    FB.auth = firebase.auth(); FB.db = firebase.firestore();
+    FB.auth.getRedirectResult().catch(function () {});
+    FB.auth.onAuthStateChanged(function (u) { if (u) conectar(u); else desconectar(); });
   } catch (e) { setSt("Só neste aparelho"); }
 }
 
