@@ -226,6 +226,19 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
     <button class="mi" id="btnLogin" onclick="entrar()">Entrar com Google para sincronizar <span>→</span></button>
     <button class="mi" id="btnSair" style="display:none" onclick="sair()"><b id="syncEmail" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px"></b> <span>Sair</span></button>
     <div id="contaMsg" class="sm mut" style="margin:6px 4px 10px"></div>
+    <div id="rzBox" style="display:none;margin:0 0 6px">
+      <button class="mi" id="rzBtn" style="color:var(--neg)" onclick="resetarPasso(1)">Resetar tudo da conta <span>⚠</span></button>
+      <div id="rzP1" style="display:none;border:1px solid var(--neg);border-radius:14px;padding:14px;margin-top:8px">
+        <div style="font-weight:600;margin-bottom:6px">Resetar tudo?</div>
+        <div class="sm mut" style="margin-bottom:12px">Isso apaga todas as entradas, gastos, fixos, categorias e temas desta conta, em todos os aparelhos. Dica: use Exportar dados antes, se quiser guardar um backup.</div>
+        <div style="display:flex;gap:8px"><button class="mi" style="flex:1;justify-content:center" onclick="resetarPasso(0)">Cancelar</button><button class="mi" style="flex:1;justify-content:center;color:var(--neg)" onclick="resetarPasso(2)">Continuar</button></div>
+      </div>
+      <div id="rzP2" style="display:none;border:1px solid var(--neg);border-radius:14px;padding:14px;margin-top:8px">
+        <div style="font-weight:600;margin-bottom:6px">Quer mesmo apagar tudo?</div>
+        <div class="sm neg" style="margin-bottom:12px">Não dá para desfazer.</div>
+        <div style="display:flex;gap:8px"><button class="mi" style="flex:1;justify-content:center" onclick="resetarPasso(0)">Não, voltar</button><button class="mi" style="flex:1;justify-content:center;background:var(--neg);color:#fff;border-color:var(--neg)" onclick="resetarConta()">Sim, apagar tudo</button></div>
+      </div>
+    </div>
     <button class="mi" onclick="exportar()">Exportar dados <span>↓</span></button>
     <button class="mi" onclick="document.getElementById('impArq').click()">Importar dados <span>↑</span></button>
     <input type="file" id="impArq" accept=".json,application/json" style="display:none" onchange="importarArq(this)">
@@ -649,6 +662,7 @@ function mostrarConta(u) {
   document.getElementById("btnLogin").style.display = u ? "none" : "flex";
   document.getElementById("btnSair").style.display = u ? "flex" : "none";
   document.getElementById("syncEmail").textContent = u ? (u.email || "Conta Google") : "";
+  document.getElementById("rzBox").style.display = u ? "block" : "none"; resetarPasso(0);
 }
 function conectar(u) {
   var ant = null; try { ant = localStorage.getItem(UIDK); } catch (e) {}
@@ -677,6 +691,17 @@ function entrar() {
     if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") { msgConta("Login cancelado."); return; }
     msgConta("Não consegui entrar (" + (c || "erro") + ").", true);
   });
+}
+function resetarPasso(n) {
+  var a = document.getElementById("rzP1"), b = document.getElementById("rzP2"), t = document.getElementById("rzBtn");
+  if (!a || !b || !t) return;
+  a.style.display = n === 1 ? "block" : "none"; b.style.display = n === 2 ? "block" : "none"; t.style.display = n === 0 ? "flex" : "none";
+}
+function resetarConta() {
+  resetarPasso(0);
+  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [] }, v: Date.now() });
+  empurrar(); fecharMenu();
+  msgConta("Tudo foi apagado desta conta.");
 }
 function sair() {
   if (!confirm("Sair da conta? Os dados deste aparelho serão apagados. Eles continuam salvos na sua conta.")) return;
