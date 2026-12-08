@@ -240,7 +240,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <section class="tab" id="tab-comp">
 <div class="card">
   <h2>Comparativo entre meses</h2>
-  <h3 style="margin-top:0">Recebido contra gasto, mês a mês</h3>
+  <h3 style="margin-top:0">Gasto contra o que sobrou, mês a mês</h3>
   <div id="compTotal"></div>
   <h3>Gasto por categoria</h3>
   <button class="btn2 sm" id="catBt" onclick="alternar('compCat','catBt','Ver tabela por categoria','Esconder tabela')">Ver tabela por categoria</button>
@@ -692,13 +692,16 @@ function renderComp() {
   var ativos = ms.filter(function (x) { return x.d.rec || x.d.gas; });
   var verde = ativos.filter(function (x) { return x.d.rec >= x.d.gas; }).length, verm = ativos.length - verde;
   document.getElementById("compTotal").innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="pos"><b style="font-size:32px;line-height:1">' + verde + '</b><br><span class="mut sm">no verde</span></div><div class="mut sm" style="padding-bottom:4px;letter-spacing:.12em">PLACAR DOS MESES</div><div class="neg" style="text-align:right"><b style="font-size:32px;line-height:1">' + verm + '</b><br><span class="mut sm">no vermelho</span></div></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="pos"><b style="font-size:32px;line-height:1">' + verde + '</b><br><span class="mut sm" style="white-space:nowrap">meses no verde</span></div><div class="mut sm" style="padding-bottom:4px;letter-spacing:.12em">PLACAR</div><div class="neg" style="text-align:right"><b style="font-size:32px;line-height:1">' + verm + '</b><br><span class="mut sm" style="white-space:nowrap">meses no vermelho</span></div></div>' +
     duelo(verde, verm).replace('class="duel"', 'class="duel" style="margin-bottom:6px"') + '<div style="height:10px"></div>' +
     rev.map(function (r) {
       var d = r.x.d, sobra = d.rec - d.gas, v = variacao(d.gas, r.ant ? r.ant.d.gas : 0), cls = v.indexOf("▲") === 0 ? "neg" : v.indexOf("▼") === 0 ? "pos" : "mut";
-      return '<div class="mrow"><div class="mh"><b>' + mesFmt(r.x.mes) + '</b><span class="pill ' + (sobra < 0 ? "neg" : "pos") + '">' + (sobra < 0 ? "Faltou " + brl(-sobra) : "Sobrou " + brl(sobra)) + "</span></div>" +
-        duelo(d.rec, d.gas) +
-        '<div class="dlab"><div><span class="mut sm">Recebido</span><br><b class="pos">' + brl(d.rec) + '</b> <span class="mut sm">' + pct(d.rec, d.gas) + '</span></div><div><span class="mut sm">Gasto</span><br><b class="neg">' + brl(d.gas) + '</b> <span class="mut sm">' + pct(d.gas, d.rec) + "</span></div></div>" +
+      var pg = d.rec > 0 ? Math.min(100, d.gas / d.rec * 100) : (d.gas > 0 ? 100 : 0), falta = sobra < 0;
+      var barra = (d.rec <= 0 && d.gas <= 0) ? '<div class="duel"><i class="dn" style="flex:1"></i></div>' :
+        '<div class="duel">' + (d.gas > 0 ? '<i class="dr' + (falta ? " win" : "") + '" style="flex:' + pg + '"></i>' : "") + (!falta && d.rec > 0 && sobra > 0 ? '<i class="dg win" style="flex:' + (100 - pg) + '"></i>' : "") + "</div>";
+      var pctG = d.rec > 0 ? ' <span class="mut sm">' + Math.round(d.gas / d.rec * 100) + "%</span>" : "", pctS = d.rec > 0 && sobra > 0 ? ' <span class="mut sm">' + Math.round(sobra / d.rec * 100) + "%</span>" : "";
+      return '<div class="mrow"><div class="mh"><b>' + mesFmt(r.x.mes) + '</b><span class="mut sm">Recebido <b class="pos">' + brl(d.rec) + "</b></span></div>" + barra +
+        '<div class="dlab"><div><span class="mut sm">Gasto</span><br><b class="neg">' + brl(d.gas) + "</b>" + pctG + '</div><div><span class="mut sm">' + (falta ? "Faltou" : "Sobrou") + '</span><br><b class="' + (falta ? "neg" : "pos") + '">' + brl(falta ? -sobra : sobra) + "</b>" + pctS + "</div></div>" +
         (v ? '<div class="sm ' + cls + '" style="margin-top:8px">Gasto ' + v + "</div>" : "") + "</div>";
     }).join("");
 
