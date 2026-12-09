@@ -160,6 +160,10 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .duel .win.dg{box-shadow:0 0 14px -3px var(--pos)}.duel .win.dr{box-shadow:0 0 14px -3px var(--neg)}
 .dlab{display:flex;justify-content:space-between;gap:12px}
 .dlab>div:last-child{text-align:right}
+.chart6{display:flex;align-items:flex-end;gap:6px;height:84px;margin:4px 0 16px}
+.chart6 .bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.chart6 .bv{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--neg);min-height:3px}
+.chart6 .bl{font-size:10px;color:var(--mut);white-space:nowrap}
 .pill{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid currentColor}
 </style>
 </head>
@@ -227,6 +231,8 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div class="card">
   <h2>Quem gasta comigo</h2>
   <div id="indQuem"></div>
+  <button class="btn2 sm" id="indTotBt" style="margin-top:10px" onclick="alternar('indQuemTotal','indTotBt','Ver total desde o início','Esconder total desde o início')">Ver total desde o início</button>
+  <div id="indQuemTotal" style="display:none;margin-top:10px"></div>
 </div>
 <div class="card">
   <h2>Fixos indiretos</h2>
@@ -240,6 +246,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <section class="tab" id="tab-comp">
 <div class="card">
   <h2>Comparativo entre meses</h2>
+  <div id="compChart"></div>
   <h3 style="margin-top:0">Gasto contra o que sobrou, mês a mês</h3>
   <div id="compTotal"></div>
   <h3>Gasto por categoria</h3>
@@ -250,6 +257,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <section class="tab" id="tab-hist">
 <div class="card">
   <h2>Histórico</h2>
+  <div class="row" style="margin-bottom:10px"><input id="histBusca" placeholder="Buscar por descrição ou categoria" oninput="histBusca=this.value;render()"></div>
   <div id="hist"></div>
 </div>
 </section>
@@ -352,9 +360,13 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div style="display:flex;gap:8px"><button class="mi" style="flex:1;justify-content:center" onclick="resetarPasso(0)">Não, voltar</button><button class="mi" style="flex:1;justify-content:center;background:var(--neg);color:#fff;border-color:var(--neg)" onclick="resetarConta()">Sim, apagar tudo</button></div>
       </div>
     </div>
-    <button class="mi" onclick="exportar()">Exportar dados <span>↓</span></button>
-    <button class="mi" onclick="document.getElementById('impArq').click()">Importar dados <span>↑</span></button>
-    <input type="file" id="impArq" accept=".json,application/json" style="display:none" onchange="importarArq(this)">
+    <button class="mi" id="miBkp" style="margin-bottom:8px" onclick="alternarBkp()">Backup manual <span>▸</span></button>
+    <div id="bkpBox" style="display:none;margin-bottom:8px">
+      <div class="sm mut" style="margin:0 0 8px">Seus dados já sincronizam pela sua conta. Isso aqui é só uma cópia extra, caso você queira guardar à parte.</div>
+      <button class="mi" onclick="exportar()">Exportar dados <span>↓</span></button>
+      <button class="mi" style="margin-top:8px" onclick="document.getElementById('impArq').click()">Importar dados <span>↑</span></button>
+      <input type="file" id="impArq" accept=".json,application/json" style="display:none" onchange="importarArq(this)">
+    </div>
     <div id="expMsg" class="sm" style="margin:6px 4px 10px"></div>
     <textarea id="expTxt" readonly style="display:none;width:100%;height:120px;margin:0 0 10px;font-size:12px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px"></textarea>
     <button class="mi" id="miCores" onclick="alternarCores()">Cores <span>▸</span></button>
@@ -365,6 +377,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       <h3>Personalizar</h3>
       <div id="cores"></div>
       <h3>Meus temas <span class="mut sm" id="tcount"></span></h3>
+      <div class="mut sm" style="margin:-4px 0 10px">As cores abaixo mudam o app na hora. Para guardar essa combinação com um nome, use "Salvar tema".</div>
       <div id="temas"></div>
       <div class="row" id="novoTema"><input id="tNome" maxlength="20" placeholder="Nome do tema"><button onclick="salvarTema()">Salvar tema</button></div>
       <div id="tMsg" class="sm mut"></div>
@@ -386,7 +399,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 var KEY = "gastos-v1";
 var dados = { entradas: [], categorias: [], gastos: [] };
 try { var salvo = localStorage.getItem(KEY); if (salvo) dados = JSON.parse(salvo); } catch (e) {}
-if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = [];
+if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; if (!dados.limites) dados.limites = {};
 function salvar() { dados.v = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {} empurrar(); }
 function brl(n) { return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
 function num(t) { var v = parseFloat(String(t).replace(/\./g, "").replace(",", ".")); return isNaN(v) ? null : v; }
@@ -404,6 +417,13 @@ function addEntrada() {
   document.getElementById("eDesc").value = ""; document.getElementById("eVal").value = "";
   salvar(); render();
 }
+var metaEditando = null;
+function salvarMeta(c) {
+  var v = num(gv("metaVal"));
+  if (v === null || v <= 0) delete dados.limites[c]; else dados.limites[c] = v;
+  metaEditando = null; salvar(); render();
+}
+function apagarMeta(c) { delete dados.limites[c]; metaEditando = null; salvar(); render(); }
 function addCategoria() {
   var n = document.getElementById("cNome").value.trim();
   if (!n) return;
@@ -440,10 +460,17 @@ function render() {
     (pr.length ? '<div class="blue sm"><b>A receber</b></div>' + pr.map(function (x) { return '<div class="blue sm">+ ' + brl(x.valor) + " · " + esc(x.f.desc) + " (dia " + x.dia + ")</div>"; }).join("") : "") +
     (pd.length ? '<div class="warn sm"' + (pr.length ? ' style="margin-top:6px"' : "") + '><b>A descontar</b></div>' + pd.map(function (x) { return '<div class="warn sm">− ' + brl(x.valor) + " · " + esc(x.f.desc) + " (dia " + x.dia + ")</div>"; }).join("") : "");
 
-  var cats = document.getElementById("cats");
+  var cats = document.getElementById("cats"), mAtual = mesAtual();
   cats.innerHTML = dados.categorias.length ? dados.categorias.map(function (c) {
-    var t = dados.gastos.filter(function (g) { return g.cat === c; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return f.cat === c; }).reduce(function (s, f) { return s + totalFixo(f); }, 0);
-    return '<div class="item"><span>' + esc(c) + '</span><b>' + brl(t) + '</b></div>';
+    var t = dados.gastos.filter(function (g) { return chaveMes(g.ts) === mAtual && g.cat === c; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return f.cat === c && mesesAtivos(f).indexOf(mAtual) !== -1; }).reduce(function (s, f) { return s + valorNoMes(f, mAtual); }, 0);
+    var lim = dados.limites[c], estourou = lim && t > lim;
+    if (metaEditando === c) {
+      return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(c) + '</span><b>' + brl(t) + '</b></div>' +
+        '<div class="row" style="margin-top:8px"><input id="metaVal" inputmode="decimal" placeholder="Limite por mês (opcional)" value="' + (lim ? String(lim).replace(".", ",") : "") + '"><button onclick="salvarMeta(\'' + esc(c).replace(/'/g, "\\'") + '\')">Salvar</button></div>' +
+        (lim ? '<button class="btn2 sm" style="margin-top:8px" onclick="apagarMeta(\'' + esc(c).replace(/'/g, "\\'") + '\')">Remover limite</button>' : "") + "</div>";
+    }
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span>' + esc(c) + '</span><div style="display:flex;align-items:center;gap:8px"><b class="' + (estourou ? "neg" : "") + '">' + brl(t) + (lim ? " / " + brl(lim) : "") + '</b><button class="btn2 sm" onclick="metaEditando=\'' + esc(c).replace(/'/g, "\\'") + '\';render()">Meta</button></div></div>' +
+      (lim ? '<div style="height:6px;border-radius:6px;background:var(--line);margin-top:8px"><i style="display:block;height:100%;width:' + Math.min(100, Math.round(t / lim * 100)) + '%;border-radius:6px;background:' + (estourou ? "var(--neg)" : "var(--ac)") + ';background-image:' + (estourou ? "none" : "var(--aci,none)") + '"></i></div>' : "") + "</div>";
   }).join("") : '<p class="vazio">Nenhuma categoria ainda.</p>';
 
   var opts = dados.categorias.map(function (c) {
@@ -459,7 +486,9 @@ function render() {
   var todos = dados.entradas.map(function (e, i) { return { k: i * 2, tipo: "e", desc: e.desc, valor: e.valor, ts: e.ts, cat: "Entrada" }; })
     .concat(dados.gastos.map(function (g, i) { return { k: i * 2 + 1, tipo: "g", desc: g.desc, valor: g.valor, ts: g.ts, cat: g.cat }; }))
     .sort(function (a, b) { return b.ts - a.ts; });
-  document.getElementById("hist").innerHTML = todos.length ? todos.map(histItem).join("") : '<p class="vazio">Nada registrado ainda.</p>';
+  var busca = (histBusca || "").trim().toLowerCase();
+  var filtrados = busca ? todos.filter(function (x) { return (x.desc + " " + x.cat).toLowerCase().indexOf(busca) !== -1; }) : todos;
+  document.getElementById("hist").innerHTML = filtrados.length ? filtrados.map(histItem).join("") : '<p class="vazio">' + (busca ? "Nada encontrado para \"" + esc(histBusca) + "\"." : "Nada registrado ainda.") + "</p>";
 }
 // ---- editar / apagar registros ----
 function tsLocal(ts) { var d = new Date(ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
@@ -501,7 +530,7 @@ function apagarFixo(id) {
 }
 
 // ---- gastos fixos ----
-var editando = null, edReg = null, apReg = null, apFx = null, editandoE = null, apFxE = null, editandoI = null, apFxI = null, apInd = null, indMes = null;
+var editando = null, edReg = null, apReg = null, apFx = null, editandoE = null, apFxE = null, editandoI = null, apFxI = null, apInd = null, indMes = null, histBusca = "";
 function gv(id) { return document.getElementById(id).value; }
 function agora() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
 function lerData(id) { var t = new Date(gv(id)).getTime(); return isNaN(t) ? Date.now() : t; }
@@ -520,6 +549,14 @@ function mesesAtivos(f) {
 }
 function diaDe(f, m) { var p = m.split("-"), ult = new Date(+p[0], +p[1], 0).getDate(); return Math.min(f.dia || 1, ult); }
 function jaDescontou(f, m) { var h = mesAtual(); if (m < h) return true; if (m > h) return false; return new Date().getDate() >= diaDe(f, m); }
+function diasPara(dia) { var d = new Date().getDate(); return dia - d; }
+function avisoVence(dia) {
+  if (dia == null) return "";
+  var d = diasPara(dia);
+  if (d < 0 || d > 3) return "";
+  var t = d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : "vence em " + d + " dias";
+  return ' <span class="pill warn" style="padding:2px 8px;font-size:11px">' + t + "</span>";
+}
 function totalFixo(f) { return mesesAtivos(f).reduce(function (s, m) { return jaDescontou(f, m) ? s + valorNoMes(f, m) : s; }, 0); }
 function pendentes() {
   var h = mesAtual(), out = [];
@@ -569,7 +606,8 @@ function renderFixosE() {
     else st = "todo mês";
     var apF = '<button class="btn2" onclick="apagarFixoE(' + f.id + ')">' + (apFxE === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFxE === f.id ? '<button class="btn2" onclick="apFxE=null;render()">Cancelar</button>' : "");
     var acoes = editandoE === f.id ? formEditFixo(f, 1) : '<div class="acoes"><button class="btn2" onclick="editandoE=' + f.id + ';editando=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarE(' + f.id + ')">Encerrar</button>') + apF + '</div>';
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + '<br><span class="mut">' + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="pos">+ ' + brl(atual) + '</b></div>' + acoes + '</div>';
+    var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + av + '<br><span class="mut">' + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="pos">+ ' + brl(atual) + '</b></div>' + acoes + '</div>';
   }).join("");
 }
 function formEditFixo(f, e) {
@@ -649,7 +687,8 @@ function renderFixos() {
     else st = "todo mês";
     var apF = '<button class="btn2" onclick="apagarFixo(' + f.id + ')">' + (apFx === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFx === f.id ? '<button class="btn2" onclick="apFx=null;render()">Cancelar</button>' : "");
     var acoes = editando === f.id ? formEditFixo(f, 0) : '<div class="acoes"><button class="btn2" onclick="editando=' + f.id + ';editandoE=null;render()">Editar</button>' + ((f.fim || quitado) ? "" : '<button class="btn2" onclick="encerrar(' + f.id + ')">Encerrar</button>') + apF + '</div>';
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + '<br><span class="mut">' + esc(f.cat) + " · " + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="neg">' + brl(atual) + '</b></div>' + acoes + '</div>';
+    var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + av + '<br><span class="mut">' + esc(f.cat) + " · " + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="neg">' + brl(atual) + '</b></div>' + acoes + '</div>';
   }).join("");
 }
 
@@ -675,7 +714,17 @@ function variacao(atual, ant) {
   if (p === 0) return "igual ao mês anterior";
   return (p > 0 ? "▲ +" : "▼ ") + p + "% vs mês anterior";
 }
+function renderChart6() {
+  var ms = mensal().slice(-6), max = Math.max.apply(null, ms.map(function (x) { return x.d.gas; }).concat([1]));
+  document.getElementById("compChart").innerHTML = '<div class="chart6">' + ms.map(function (x) {
+    var h = Math.round(x.d.gas / max * 100);
+    return '<div class="bc"><span class="mut sm" style="font-size:10px">' + (x.d.gas ? brlCompacto(x.d.gas) : "") + '</span><div class="bv" style="height:' + Math.max(3, h) + '%"></div><span class="bl">' + mesAbrev(x.mes) + "</span></div>";
+  }).join("") + "</div>";
+}
+function brlCompacto(n) { return n >= 1000 ? "R$ " + (n / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "mil" : brl(n).replace(",00", ""); }
+function mesAbrev(m) { var p = m.split("-"); return ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][+p[1] - 1]; }
 function renderComp() {
+  renderChart6();
   var ms = mensal(), vazio = ms.every(function (x) { return x.d.gas === 0 && x.d.rec === 0; });
   if (vazio) {
     document.getElementById("compTotal").innerHTML = '<p class="vazio">Os meses aparecem aqui conforme você registra valores.</p>';
@@ -728,7 +777,7 @@ function clonar(o) { return JSON.parse(JSON.stringify(o)); }
 function marcar() { try { localStorage.setItem(FLAG, "1"); } catch (e) {} }
 function foiLigado() { try { return localStorage.getItem(FLAG) === "1"; } catch (e) { return false; } }
 function juntar(a, b) {
-  var o = { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [] }, vistos = {};
+  var o = { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [], limites: {} }, vistos = {};
   function add(lista, x, k) { var key = k + JSON.stringify(x); if (!vistos[key]) { vistos[key] = 1; lista.push(x); } }
   [a, b].forEach(function (d) {
     (d.entradas || []).forEach(function (x) { add(o.entradas, x, "e"); });
@@ -740,12 +789,13 @@ function juntar(a, b) {
     (d.indF || []).forEach(function (f) { if (!o.indF.some(function (y) { return y.id === f.id; })) o.indF.push(f); });
   });
   o.tema = a.tema || b.tema; o.identidade = a.identidade || b.identidade;
+  o.limites = {}; [a.limites, b.limites].forEach(function (l) { Object.keys(l || {}).forEach(function (k) { if (!(k in o.limites)) o.limites[k] = l[k]; }); });
   o.temas = [];
   [a.temas, b.temas].forEach(function (l) { (l || []).forEach(function (x) { if (o.temas.length < MAXT && !o.temas.some(function (y) { return JSON.stringify(y) === JSON.stringify(x); })) o.temas.push(x); }); });
   return o;
 }
 function aplicarRemoto(r) {
-  dados = clonar(r.dados); if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; dados.v = r.v;
+  dados = clonar(r.dados); if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; if (!dados.limites) dados.limites = {}; dados.v = r.v;
   try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {}
   migrarIdentidade(); edReg = apReg = apFx = editando = editandoE = apFxE = editandoI = apFxI = apInd = null; marcar(); aplicarTema(); render(); setSt("Sincronizado com a sua conta");
 }
@@ -827,7 +877,7 @@ function resetarPasso(n) {
 }
 function resetarConta() {
   resetarPasso(0);
-  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [] }, v: Date.now() });
+  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [], limites: {} }, v: Date.now() });
   empurrar(); fecharMenu();
   msgConta("Tudo foi apagado desta conta.");
 }
@@ -1106,6 +1156,7 @@ function irAba(n) {
   window.scrollTo(0, 0);
 }
 function alternar(id, btn, a, b) { var e = document.getElementById(id), x = document.getElementById(btn), abrir = e.style.display === "none"; e.style.display = abrir ? "block" : "none"; x.textContent = abrir ? b : a; }
+function alternarBkp() { var b = document.getElementById("bkpBox"), m = document.getElementById("miBkp"), abrir = b.style.display === "none"; b.style.display = abrir ? "block" : "none"; m.classList.toggle("on", abrir); }
 function alternarCats() { var b = document.getElementById("catsBox"), m = document.getElementById("miCats"), abrir = b.style.display === "none"; b.style.display = abrir ? "block" : "none"; m.classList.toggle("on", abrir); }
 function lancarTipo(t) { LT = t; lancarAtual(); }
 function lancarAtual() {
@@ -1174,7 +1225,8 @@ function renderIndF() {
     else st = "todo mês";
     var apF = '<button class="btn2" onclick="apagarIndF(' + f.id + ')">' + (apFxI === f.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apFxI === f.id ? '<button class="btn2" onclick="apFxI=null;render()">Cancelar</button>' : "");
     var acoes = editandoI === f.id ? formEditFixo(f, 2) : '<div class="acoes"><button class="btn2" onclick="editandoI=' + f.id + ';editando=null;editandoE=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarI(' + f.id + ')">Encerrar</button>') + apF + "</div>";
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
+    var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + av + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
   }).join("");
 }
 function renderInd() {
@@ -1198,6 +1250,10 @@ function renderInd() {
     var ap = '<button class="btn2" onclick="apagarInd(' + x.id + ')">' + (apInd === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apInd === x.id ? '<button class="btn2" onclick="apInd=null;render()">Cancelar</button>' : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + (x.quem ? esc(x.quem) + " · " : "") + quando(x.ts) + '</span></div><b class="warn">' + brl(x.valor) + '</b></div><div class="acoes">' + ap + "</div></div>";
   }).join("") : '<p class="vazio">Nenhum lançamento avulso neste mês.</p>';
+  var pesT = {}; function pT(q, v) { var k = (q || "").trim().toLowerCase() || "?"; if (!pesT[k]) pesT[k] = { nome: (q || "").trim() || "Não informado", v: 0 }; pesT[k].v += v; }
+  dados.ind.forEach(function (x) { pT(x.quem, x.valor); }); dados.indF.forEach(function (f) { pT(f.quem, totalFixo(f)); });
+  var listaT = Object.keys(pesT).map(function (k) { return pesT[k]; }).sort(function (a, b) { return b.v - a.v; }), maxT = listaT.length ? listaT[0].v : 1;
+  document.getElementById("indQuemTotal").innerHTML = listaT.length ? listaT.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / maxT * 100)) + '%;border-radius:6px;background:var(--warn)"></i></div></div>'; }).join("") : '<p class="vazio">Nada por aqui ainda.</p>';
   var nomes = {}; dados.ind.concat(dados.indF).forEach(function (x) { if (x.quem) nomes[x.quem] = 1; });
   document.getElementById("quemLista").innerHTML = Object.keys(nomes).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
 }
