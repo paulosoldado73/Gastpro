@@ -206,6 +206,18 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="mut sm">Gastos indiretos no mês</div><b class="warn" id="indMini" style="font-size:20px">R$ 0,00</b></div><span class="mut">Ver ›</span></div>
 </div>
 <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="mut sm">Dinheiro de terceiros em trânsito</div><b class="blue" id="tercMini" style="font-size:20px">R$ 0,00</b></div><button class="btn2 sm" onclick="document.getElementById('lFixo').checked=false;LT='t';abrirLancar()">Lançar</button></div>
+  <div class="mut sm" style="margin-top:6px">Dinheiro que passa pela sua conta mas não é seu para gastar.</div>
+  <button class="btn2 sm" id="tercBt" style="margin-top:10px" onclick="alternar('tercBox','tercBt','Ver os lançamentos','Esconder lançamentos')">Ver os lançamentos</button>
+  <div id="tercBox" style="display:none;margin-top:10px">
+    <div class="tot" style="margin-bottom:14px">
+      <div><span class="mut sm">Recebido (total)</span><br><b class="pos" id="tercIn">R$ 0,00</b></div>
+      <div><span class="mut sm">Repassado (total)</span><br><b class="neg" id="tercOut">R$ 0,00</b></div>
+    </div>
+    <div id="tercL"></div>
+  </div>
+</div>
+<div class="card">
   <h2>Últimos lançamentos</h2>
   <div id="ult"></div>
   <button class="btn2 sm" style="margin-top:6px" onclick="irAba('hist')">Ver tudo no histórico</button>
@@ -290,7 +302,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div id="lcbk" onclick="fecharLancar()"></div>
 <div id="lancar">
   <div class="shh"><h2 style="margin:0">Lançar</h2><button class="ibtn" onclick="fecharLancar()" aria-label="Fechar">✕</button></div>
-  <div class="seg"><button id="sgG" class="on" onclick="lancarTipo('g')">Gasto</button><button id="sgE" onclick="lancarTipo('e')">Entrada</button><button id="sgI" onclick="lancarTipo('i')">Indireto</button></div>
+  <div class="seg"><button id="sgG" class="on" onclick="lancarTipo('g')">Gasto</button><button id="sgE" onclick="lancarTipo('e')">Entrada</button><button id="sgI" onclick="lancarTipo('i')">Indireto</button><button id="sgT" onclick="lancarTipo('t')">Terceiro</button></div>
   <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Repete todo mês (fixo)</span><input type="checkbox" class="sw2" id="lFixo" onchange="lancarAtual()" style="flex:none;width:40px"></div>
   <div id="fm-g"><div class="card">
   <h2>Adicionar gasto</h2>
@@ -338,6 +350,15 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
   </div></div>
   <datalist id="quemLista"></datalist>
+  <div id="fm-t" style="display:none"><div class="card">
+    <h2>Dinheiro de terceiros</h2>
+    <div class="mut sm" style="margin-bottom:8px">Dinheiro que entra ou sai da sua conta, mas que não é seu — por exemplo, um pagamento que alguém fez para você repassar.</div>
+    <div class="seg" style="margin-bottom:10px"><button type="button" id="tgIn" class="on" onclick="tercDir='in';document.getElementById('tgIn').classList.add('on');document.getElementById('tgOut').classList.remove('on')">Entrou</button><button type="button" id="tgOut" onclick="tercDir='out';document.getElementById('tgOut').classList.add('on');document.getElementById('tgIn').classList.remove('on')">Saiu</button></div>
+    <div class="row"><input id="tDesc" placeholder="De quem ou para quem (ex.: pagamento do cliente X)"></div>
+    <div class="row"><div><span class="lbl">Data e hora</span><input id="tData" type="datetime-local"></div></div>
+    <div class="row"><input id="tVal" inputmode="decimal" placeholder="Valor"><button onclick="addTerc()">Adicionar</button></div>
+  </div></div>
+
   <div id="fm-ef" style="display:none"><div class="card">
   <h2>Adicionar entrada fixa</h2>
   <div class="row"><input id="xDesc" placeholder="Descrição (ex.: salário, bolsa)"></div>
@@ -416,7 +437,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 var KEY = "gastos-v1";
 var dados = { entradas: [], categorias: [], gastos: [] };
 try { var salvo = localStorage.getItem(KEY); if (salvo) dados = JSON.parse(salvo); } catch (e) {}
-if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; if (!dados.limites) dados.limites = {};
+if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; if (!dados.limites) dados.limites = {}; if (!dados.terc) dados.terc = [];
 function salvar() { dados.v = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {} empurrar(); }
 function brl(n) { return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
 function num(t) { var v = parseFloat(String(t).replace(/\./g, "").replace(",", ".")); return isNaN(v) ? null : v; }
@@ -552,7 +573,7 @@ var editando = null, edReg = null, apReg = null, apFx = null, editandoE = null, 
 function gv(id) { return document.getElementById(id).value; }
 function agora() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
 function lerData(id) { var t = new Date(gv(id)).getTime(); return isNaN(t) ? Date.now() : t; }
-function preencheDatas() { ["eData", "gData", "ndData"].forEach(function (id) { var el = document.getElementById(id); if (!el.value) el.value = agora(); }); }
+function preencheDatas() { ["eData", "gData", "ndData", "tData"].forEach(function (id) { var el = document.getElementById(id); if (!el.value) el.value = agora(); }); }
 function mesAtual() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function idx(m) { var p = m.split("-"); return +p[0] * 12 + +p[1] - 1; }
 function mesFmt(m) { return m.slice(5) + "/" + m.slice(0, 4); }
@@ -790,12 +811,12 @@ function renderComp() {
 // ---- sincronização com a conta ----
 var FLAG = "gastos-sync", sync = { ref: null, pronto: false, enviando: false, pendente: false, timer: null };
 function setSt(t, erro) { var el = document.getElementById("syncSt"); el.textContent = t; el.className = "sm " + (erro ? "neg" : "mut"); }
-function temDados(d) { return !!(d.entradas.length || d.gastos.length || d.fixos.length || (d.fixosE || []).length || (d.ind || []).length || (d.indF || []).length || d.categorias.length); }
+function temDados(d) { return !!(d.entradas.length || d.gastos.length || d.fixos.length || (d.fixosE || []).length || (d.ind || []).length || (d.indF || []).length || (d.terc || []).length || d.categorias.length); }
 function clonar(o) { return JSON.parse(JSON.stringify(o)); }
 function marcar() { try { localStorage.setItem(FLAG, "1"); } catch (e) {} }
 function foiLigado() { try { return localStorage.getItem(FLAG) === "1"; } catch (e) { return false; } }
 function juntar(a, b) {
-  var o = { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [], limites: {} }, vistos = {};
+  var o = { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [], limites: {}, terc: [] }, vistos = {};
   function add(lista, x, k) { var key = k + JSON.stringify(x); if (!vistos[key]) { vistos[key] = 1; lista.push(x); } }
   [a, b].forEach(function (d) {
     (d.entradas || []).forEach(function (x) { add(o.entradas, x, "e"); });
@@ -805,6 +826,7 @@ function juntar(a, b) {
     (d.fixosE || []).forEach(function (f) { if (!o.fixosE.some(function (y) { return y.id === f.id; })) o.fixosE.push(f); });
     (d.ind || []).forEach(function (x) { if (!o.ind.some(function (y) { return y.id === x.id; })) o.ind.push(x); });
     (d.indF || []).forEach(function (f) { if (!o.indF.some(function (y) { return y.id === f.id; })) o.indF.push(f); });
+    (d.terc || []).forEach(function (x) { if (!o.terc.some(function (y) { return y.id === x.id; })) o.terc.push(x); });
   });
   o.tema = a.tema || b.tema; o.identidade = a.identidade || b.identidade;
   o.limites = {}; [a.limites, b.limites].forEach(function (l) { Object.keys(l || {}).forEach(function (k) { if (!(k in o.limites)) o.limites[k] = l[k]; }); });
@@ -813,7 +835,7 @@ function juntar(a, b) {
   return o;
 }
 function aplicarRemoto(r) {
-  dados = clonar(r.dados); if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; if (!dados.limites) dados.limites = {}; dados.v = r.v;
+  dados = clonar(r.dados); if (!dados.fixos) dados.fixos = []; if (!dados.fixosE) dados.fixosE = []; if (!dados.ind) dados.ind = []; if (!dados.indF) dados.indF = []; if (!dados.limites) dados.limites = {}; if (!dados.terc) dados.terc = []; dados.v = r.v;
   try { localStorage.setItem(KEY, JSON.stringify(dados)); } catch (e) {}
   migrarIdentidade(); edReg = apReg = apFx = editando = editandoE = apFxE = editandoI = apFxI = apInd = null; marcar(); aplicarTema(); render(); setSt("Sincronizado com a sua conta");
 }
@@ -895,7 +917,7 @@ function resetarPasso(n) {
 }
 function resetarConta() {
   resetarPasso(0);
-  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [], limites: {} }, v: Date.now() });
+  aplicarRemoto({ dados: { entradas: [], categorias: [], gastos: [], fixos: [], fixosE: [], ind: [], indF: [], limites: {}, terc: [] }, v: Date.now() });
   empurrar(); fecharMenu();
   msgConta("Tudo foi apagado desta conta.");
 }
@@ -1178,14 +1200,16 @@ function alternarBkp() { var b = document.getElementById("bkpBox"), m = document
 function alternarCats() { var b = document.getElementById("catsBox"), m = document.getElementById("miCats"), abrir = b.style.display === "none"; b.style.display = abrir ? "block" : "none"; m.classList.toggle("on", abrir); }
 function lancarTipo(t) { LT = t; lancarAtual(); }
 function lancarAtual() {
-  var id = LT + (document.getElementById("lFixo").checked ? "f" : "");
-  ["g", "gf", "e", "ef", "i", "if"].forEach(function (k) { document.getElementById("fm-" + k).style.display = k === id ? "block" : "none"; });
-  document.getElementById("sgG").classList.toggle("on", LT === "g"); document.getElementById("sgE").classList.toggle("on", LT === "e"); document.getElementById("sgI").classList.toggle("on", LT === "i");
+  var linhaFixo = document.getElementById("lFixo").parentNode;
+  if (linhaFixo) linhaFixo.style.display = LT === "t" ? "none" : "flex";
+  var id = LT === "t" ? "t" : LT + (document.getElementById("lFixo").checked ? "f" : "");
+  ["g", "gf", "e", "ef", "i", "if", "t"].forEach(function (k) { document.getElementById("fm-" + k).style.display = k === id ? "block" : "none"; });
+  document.getElementById("sgG").classList.toggle("on", LT === "g"); document.getElementById("sgE").classList.toggle("on", LT === "e"); document.getElementById("sgI").classList.toggle("on", LT === "i"); document.getElementById("sgT").classList.toggle("on", LT === "t");
 }
-function abrirLancar() { if (ABA === "ind") LT = "i"; else if (LT === "i") LT = "g"; document.getElementById("lFixo").checked = ABA === "fixos"; preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
+function abrirLancar() { if (ABA === "ind" && LT !== "t") LT = "i"; else if (LT === "i" && ABA !== "ind") LT = "g"; if (LT !== "t") document.getElementById("lFixo").checked = ABA === "fixos"; preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
 function fecharLancar() { document.getElementById("lcbk").classList.remove("on"); document.getElementById("lancar").classList.remove("on"); }
-function totalLanc() { return dados.entradas.length + dados.gastos.length + dados.fixos.length + (dados.fixosE || []).length + dados.ind.length + dados.indF.length; }
-["addEntrada", "addGasto", "addFixo", "addFixoE", "addInd", "addIndF"].forEach(function (n) {
+function totalLanc() { return dados.entradas.length + dados.gastos.length + dados.fixos.length + (dados.fixosE || []).length + dados.ind.length + dados.indF.length + dados.terc.length; }
+["addEntrada", "addGasto", "addFixo", "addFixoE", "addInd", "addIndF", "addTerc"].forEach(function (n) {
   var o = window[n]; if (typeof o !== "function") return;
   window[n] = function () { var a = totalLanc(); o.apply(this, arguments); if (totalLanc() > a) { fecharLancar(); toast("Lançado", true); } };
 });
@@ -1313,8 +1337,34 @@ function escolherCSel(i) {
   cselAtivo.dispatchEvent(new Event("change"));
   fecharCSel();
 }
-var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); renderInd(); };
-ultimos(); renderInd();
+
+// ---- dinheiro de terceiros (entra na conta, mas não é seu) ----
+var tercDir = "in", apTerc = null;
+function addTerc() {
+  var v = num(gv("tVal"));
+  if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
+  dados.terc.push({ id: Date.now(), tipo: tercDir, desc: gv("tDesc").trim() || (tercDir === "in" ? "Dinheiro recebido" : "Dinheiro repassado"), valor: v, ts: lerData("tData") });
+  ["tDesc", "tData", "tVal"].forEach(function (id) { document.getElementById(id).value = ""; });
+  tercDir = "in"; document.getElementById("tgIn").classList.add("on"); document.getElementById("tgOut").classList.remove("on");
+  salvar(); render();
+}
+function apagarTerc(id) {
+  if (apTerc !== id) { apTerc = id; renderTerc(); return; }
+  dados.terc = dados.terc.filter(function (x) { return x.id !== id; }); apTerc = null; salvar(); render();
+}
+function renderTerc() {
+  var ins = dados.terc.filter(function (x) { return x.tipo === "in"; }), outs = dados.terc.filter(function (x) { return x.tipo === "out"; });
+  var sIn = ins.reduce(function (s, x) { return s + x.valor; }, 0), sOut = outs.reduce(function (s, x) { return s + x.valor; }, 0), atual = sIn - sOut;
+  document.getElementById("tercMini").textContent = brl(atual);
+  document.getElementById("tercIn").textContent = brl(sIn); document.getElementById("tercOut").textContent = brl(sOut);
+  var l = dados.terc.slice().sort(function (a, b) { return b.ts - a.ts; });
+  document.getElementById("tercL").innerHTML = l.length ? l.map(function (x) {
+    var ap = '<button class="btn2" onclick="apagarTerc(' + x.id + ')">' + (apTerc === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apTerc === x.id ? '<button class="btn2" onclick="apTerc=null;renderTerc()">Cancelar</button>' : "");
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + quando(x.ts) + '</span></div><b class="' + (x.tipo === "in" ? "pos" : "neg") + '">' + (x.tipo === "in" ? "+ " : "− ") + brl(x.valor) + "</b></div><div class=\"acoes\">" + ap + "</div></div>";
+  }).join("") : '<p class="vazio">Nenhum lançamento ainda.</p>';
+}
+var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); renderInd(); renderTerc(); };
+ultimos(); renderInd(); renderTerc();
 carregarDownloads();
 iniciarArrasto("sv"); iniciarArrasto("hue");
 document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null) render(); });
