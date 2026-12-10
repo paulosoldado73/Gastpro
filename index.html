@@ -594,7 +594,7 @@ function avisoVence(dia) {
   var d = diasPara(dia);
   if (d < 0 || d > 3) return "";
   var t = d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : "vence em " + d + " dias";
-  return ' <span class="pill warn" style="padding:2px 8px;font-size:11px">' + t + "</span>";
+  return '<span class="pill warn" style="padding:2px 8px;font-size:11px;white-space:nowrap;display:inline-block;margin-top:6px">' + t + "</span>";
 }
 function totalFixo(f) { return mesesAtivos(f).reduce(function (s, m) { return jaDescontou(f, m) ? s + valorNoMes(f, m) : s; }, 0); }
 function pendentes() {
@@ -646,7 +646,7 @@ function renderFixosE() {
     var apF = '<button class="btn2" onclick="apagarFixoE(' + f.id + ')">' + (apFxE === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFxE === f.id ? '<button class="btn2" onclick="apFxE=null;render()">Cancelar</button>' : "");
     var acoes = editandoE === f.id ? formEditFixo(f, 1) : '<div class="acoes"><button class="btn2" onclick="editandoE=' + f.id + ';editando=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarE(' + f.id + ')">Encerrar</button>') + apF + '</div>';
     var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + av + '<br><span class="mut">' + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="pos">+ ' + brl(atual) + '</b></div>' + acoes + '</div>';
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="pos">+ ' + brl(atual) + '</b></div>' + acoes + '</div>';
   }).join("");
 }
 function formEditFixo(f, e) {
@@ -727,7 +727,7 @@ function renderFixos() {
     var apF = '<button class="btn2" onclick="apagarFixo(' + f.id + ')">' + (apFx === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFx === f.id ? '<button class="btn2" onclick="apFx=null;render()">Cancelar</button>' : "");
     var acoes = editando === f.id ? formEditFixo(f, 0) : '<div class="acoes"><button class="btn2" onclick="editando=' + f.id + ';editandoE=null;render()">Editar</button>' + ((f.fim || quitado) ? "" : '<button class="btn2" onclick="encerrar(' + f.id + ')">Encerrar</button>') + apF + '</div>';
     var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + av + '<br><span class="mut">' + esc(f.cat) + " · " + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="neg">' + brl(atual) + '</b></div>' + acoes + '</div>';
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + esc(f.cat) + " · " + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="neg">' + brl(atual) + '</b></div>' + acoes + '</div>';
   }).join("");
 }
 
@@ -1268,7 +1268,7 @@ function renderIndF() {
     var apF = '<button class="btn2" onclick="apagarIndF(' + f.id + ')">' + (apFxI === f.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apFxI === f.id ? '<button class="btn2" onclick="apFxI=null;render()">Cancelar</button>' : "");
     var acoes = editandoI === f.id ? formEditFixo(f, 2) : '<div class="acoes"><button class="btn2" onclick="editandoI=' + f.id + ';editando=null;editandoE=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarI(' + f.id + ')">Encerrar</button>') + apF + "</div>";
     var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + av + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
   }).join("");
 }
 function renderInd() {
