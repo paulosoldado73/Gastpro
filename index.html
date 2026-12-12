@@ -1273,7 +1273,7 @@ function renderIndF() {
 }
 function renderInd() {
   var m = indMesSel(), r = indResumo(m), hoje = indResumo(mesAtual());
-  var proprio = dados.gastos.filter(function (g) { return chaveMes(g.ts) === m; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return mesesAtivos(f).indexOf(m) !== -1; }).reduce(function (s, f) { return s + valorNoMes(f, m); }, 0);
+  var proprio = dados.gastos.filter(function (g) { return chaveMes(g.ts) === m; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return mesesAtivos(f).indexOf(m) !== -1 && jaDescontou(f, m); }).reduce(function (s, f) { return s + valorNoMes(f, m); }, 0);
   document.getElementById("indMini").textContent = brl(hoje.total);
   document.getElementById("indMesIn").value = m;
   document.getElementById("indTot").textContent = brl(r.total);
