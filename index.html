@@ -1339,7 +1339,7 @@ function escolherCSel(i) {
 }
 
 // ---- dinheiro de terceiros (entra na conta, mas não é seu) ----
-var tercDir = "in", apTerc = null;
+var tercDir = "in", apTerc = null, editandoT = null;
 function addTerc() {
   var v = num(gv("tVal"));
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
@@ -1350,7 +1350,15 @@ function addTerc() {
 }
 function apagarTerc(id) {
   if (apTerc !== id) { apTerc = id; renderTerc(); return; }
-  dados.terc = dados.terc.filter(function (x) { return x.id !== id; }); apTerc = null; salvar(); render();
+  dados.terc = dados.terc.filter(function (x) { return x.id !== id; }); apTerc = null; if (editandoT === id) editandoT = null; salvar(); render();
+}
+function acharTerc(id) { return dados.terc.filter(function (x) { return x.id === id; })[0]; }
+function salvarTerc(id) {
+  var t = acharTerc(id), v = num(gv("teVal"));
+  if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
+  t.desc = gv("teDesc").trim() || t.desc; t.valor = v; t.tipo = gv("teTipo");
+  var ts = new Date(gv("teData")).getTime(); if (!isNaN(ts)) t.ts = ts;
+  editandoT = null; salvar(); render();
 }
 function renderTerc() {
   var ins = dados.terc.filter(function (x) { return x.tipo === "in"; }), outs = dados.terc.filter(function (x) { return x.tipo === "out"; });
@@ -1359,15 +1367,25 @@ function renderTerc() {
   document.getElementById("tercIn").textContent = brl(sIn); document.getElementById("tercOut").textContent = brl(sOut);
   var l = dados.terc.slice().sort(function (a, b) { return b.ts - a.ts; });
   document.getElementById("tercL").innerHTML = l.length ? l.map(function (x) {
+    if (editandoT === x.id) {
+      return '<div class="item" style="display:block">' +
+        '<div class="seg" id="teSeg"><button type="button" id="teIn" class="' + (x.tipo === "in" ? "on" : "") + '" onclick="document.getElementById(\'teTipo\').value=\'in\';document.getElementById(\'teIn\').classList.add(\'on\');document.getElementById(\'teOut\').classList.remove(\'on\')">Entrou</button><button type="button" id="teOut" class="' + (x.tipo === "out" ? "on" : "") + '" onclick="document.getElementById(\'teTipo\').value=\'out\';document.getElementById(\'teOut\').classList.add(\'on\');document.getElementById(\'teIn\').classList.remove(\'on\')">Saiu</button></div>' +
+        '<input type="hidden" id="teTipo" value="' + x.tipo + '">' +
+        '<div class="row"><input id="teDesc" value="' + esc(x.desc) + '"></div>' +
+        '<div class="row"><div><span class="lbl">Data e hora</span><input id="teData" type="datetime-local" value="' + tsLocal(x.ts) + '"></div></div>' +
+        '<div class="row"><input id="teVal" inputmode="decimal" value="' + String(x.valor).replace(".", ",") + '"></div>' +
+        '<div class="acoes"><button onclick="salvarTerc(' + x.id + ')">Salvar</button><button class="btn2" onclick="editandoT=null;render()">Cancelar</button></div></div>';
+    }
     var ap = '<button class="btn2" onclick="apagarTerc(' + x.id + ')">' + (apTerc === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apTerc === x.id ? '<button class="btn2" onclick="apTerc=null;renderTerc()">Cancelar</button>' : "");
-    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + quando(x.ts) + '</span></div><b class="' + (x.tipo === "in" ? "pos" : "neg") + '">' + (x.tipo === "in" ? "+ " : "− ") + brl(x.valor) + "</b></div><div class=\"acoes\">" + ap + "</div></div>";
+    return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + quando(x.ts) + '</span></div><b class="' + (x.tipo === "in" ? "pos" : "neg") + '">' + (x.tipo === "in" ? "+ " : "− ") + brl(x.valor) + "</b></div><div class=\"acoes\"><button class=\"btn2\" onclick=\"editandoT=" + x.id + ";apTerc=null;render()\">Editar</button>" + ap + "</div></div>";
   }).join("") : '<p class="vazio">Nenhum lançamento ainda.</p>';
+  montarSelects();
 }
 var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); renderInd(); renderTerc(); };
 ultimos(); renderInd(); renderTerc();
 carregarDownloads();
 iniciarArrasto("sv"); iniciarArrasto("hue");
-document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null) render(); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null && editandoI === null && editandoT === null) render(); });
 iniciarSync();
 </script>
 <script>
