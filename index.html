@@ -142,6 +142,10 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 #gate button{background:linear-gradient(135deg,#2fe37f,#14b866);color:#03140a;border:0;border-radius:14px;font-weight:700;font-size:16px;padding:14px 22px}
 #gate .sm{min-height:18px}
 
+
+#pendBanner{display:none;margin-bottom:16px}
+.pendcard{border:1px solid var(--ac);border-radius:16px;padding:14px;background:var(--card);box-shadow:0 10px 30px -12px color-mix(in srgb,var(--ac) 55%,transparent)}
+.pendrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .tab{display:none}.tab.on{display:block}
 main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #abas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -190,6 +194,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div id="syncSt" class="mut sm" style="margin:-6px 0 12px"></div>
 
 <section class="tab on" id="tab-inicio">
+<div id="pendBanner"></div>
 <div class="card hero">
   <div class="mut">Saldo</div>
   <div class="saldo" id="saldo">R$ 0,00</div>
@@ -320,6 +325,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="row"><select id="fTipo" onchange="document.getElementById('fParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Parcelado</option></select><input id="fParc" type="number" min="2" inputmode="numeric" placeholder="Nº de parcelas" style="display:none"></div>
   <div class="row"><div><span class="lbl">Dia do mês em que é descontado (opcional)</span><input id="fDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 10"></div></div>
   <div class="row"><input id="fIni" type="month"><button onclick="addFixo()">Adicionar</button></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="fConfNovo" style="flex:none;width:40px"></div>
   <div class="mut">O mês de início conta a partir dali; pode ser um mês passado.</div>
 </div>
 </div>
@@ -347,6 +353,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <div class="row"><select id="niTipo" onchange="document.getElementById('niParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="niParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
     <div class="row"><div><span class="lbl">Dia do mês (opcional)</span><input id="niDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 10"></div></div>
     <div class="row"><input id="niIni" type="month"><button onclick="addIndF()">Adicionar</button></div>
+    <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="niConfNovo" style="flex:none;width:40px"></div>
     <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
   </div></div>
   <datalist id="quemLista"></datalist>
@@ -366,6 +373,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="row"><select id="xTipo" onchange="document.getElementById('xParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="xParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
   <div class="row"><div><span class="lbl">Dia do mês em que o dinheiro chega (opcional)</span><input id="xDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 5"></div></div>
   <div class="row"><input id="xIni" type="month"><button onclick="addFixoE()">Adicionar</button></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="xConfNovo" style="flex:none;width:40px"></div>
   <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
 </div>
 </div>
@@ -486,7 +494,7 @@ function render() {
   var rec = dados.entradas.reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixosE.reduce(function (s, f) { return s + totalFixo(f); }, 0);
   var gas = dados.gastos.reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixos.reduce(function (s, f) { return s + totalFixo(f); }, 0);
   var fm = mesAtual();
-  var fixMes = dados.fixos.reduce(function (s, f) { return s + (mesesAtivos(f).indexOf(fm) !== -1 ? valorNoMes(f, fm) : 0); }, 0);
+  var fixMes = dados.fixos.reduce(function (s, f) { return s + (mesesAtivos(f).indexOf(fm) !== -1 ? valorContabil(f, fm) : 0); }, 0);
   var saldo = rec - gas;
   var s = document.getElementById("saldo");
   s.textContent = brl(saldo); s.className = "saldo " + (saldo < 0 ? "neg" : "");
@@ -500,7 +508,7 @@ function render() {
 
   var cats = document.getElementById("cats"), mAtual = mesAtual();
   cats.innerHTML = dados.categorias.length ? dados.categorias.map(function (c) {
-    var t = dados.gastos.filter(function (g) { return chaveMes(g.ts) === mAtual && g.cat === c; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return f.cat === c && mesesAtivos(f).indexOf(mAtual) !== -1; }).reduce(function (s, f) { return s + valorNoMes(f, mAtual); }, 0);
+    var t = dados.gastos.filter(function (g) { return chaveMes(g.ts) === mAtual && g.cat === c; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return f.cat === c && contaNoMes(f, mAtual); }).reduce(function (s, f) { return s + valorContabil(f, mAtual); }, 0);
     var lim = dados.limites[c], estourou = lim && t > lim;
     if (metaEditando === c) {
       return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(c) + '</span><b>' + brl(t) + '</b></div>' +
@@ -596,7 +604,67 @@ function avisoVence(dia) {
   var t = d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : "vence em " + d + " dias";
   return '<span class="pill warn" style="padding:2px 8px;font-size:11px;white-space:nowrap;display:inline-block;margin-top:6px">' + t + "</span>";
 }
-function totalFixo(f) { return mesesAtivos(f).reduce(function (s, m) { return jaDescontou(f, m) ? s + valorNoMes(f, m) : s; }, 0); }
+function foiConfirmado(f, m) { return !!(f.conf && f.conf[m]); }
+function precisaConfirmar(f, m) { return !!f.confirmar && mesesAtivos(f).indexOf(m) !== -1 && jaDescontou(f, m) && !foiConfirmado(f, m); }
+function contaNoMes(f, m) { if (mesesAtivos(f).indexOf(m) === -1) return false; if (f.confirmar) return false; return jaDescontou(f, m); }
+function valorContabil(f, m) { return (f.confirmar && f.conf && f.conf[m]) ? f.conf[m].valor : valorNoMes(f, m); }
+function listaFx(tipo) { return tipo === "g" ? dados.fixos : tipo === "e" ? dados.fixosE : dados.indF; }
+function materializar(tipo, f, valor) {
+  var m = mesAtual(), ts = Date.now();
+  if (tipo === "g") dados.gastos.push({ cat: f.cat, desc: f.desc, valor: valor, ts: ts });
+  else if (tipo === "e") dados.entradas.push({ desc: f.desc, valor: valor, ts: ts });
+  else dados.ind.push({ id: ts, desc: f.desc, quem: f.quem || "", valor: valor, ts: ts });
+  if (!f.conf) f.conf = {};
+  f.conf[m] = { ts: ts, valor: valor };
+}
+var confAtivo = null, pendDispensados = {};
+function abrirConfirmar(tipo, id) { confAtivo = { tipo: tipo, id: id }; editando = editandoE = editandoI = null; render(); }
+function fecharConfirmar() { confAtivo = null; render(); }
+function salvarConfirmar() {
+  if (!confAtivo) return;
+  var f = listaFx(confAtivo.tipo).filter(function (x) { return x.id === confAtivo.id; })[0]; if (!f) { confAtivo = null; return; }
+  var v = num(gv("cfVal"));
+  if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
+  materializar(confAtivo.tipo, f, v);
+  confAtivo = null; salvar(); render(); toast("Confirmado", true);
+}
+function confirmarRapido(tipo, id) {
+  var f = listaFx(tipo).filter(function (x) { return x.id === id; })[0]; if (!f) return;
+  materializar(tipo, f, valorNoMes(f, mesAtual()));
+  salvar(); render(); toast("Confirmado", true);
+}
+function dispensarPend(tipo, id) { pendDispensados[tipo + "-" + id] = 1; render(); }
+function formConfirmar(f, tipo) {
+  var sugerido = valorNoMes(f, mesAtual());
+  return '<div class="item" style="display:block">' +
+    '<div style="font-weight:600;margin-bottom:4px">' + esc(f.desc) + '</div>' +
+    '<div class="mut sm" style="margin-bottom:10px">Confirme o valor descontado agora. Isso não muda o dia' + (f.dia ? " " + f.dia : "") + ' do fixo — só registra esta vez, com a data de hoje.</div>' +
+    '<div class="row"><input id="cfVal" inputmode="decimal" value="' + String(sugerido).replace(".", ",") + '"></div>' +
+    '<div class="acoes"><button onclick="salvarConfirmar()">Confirmar</button><button class="btn2" onclick="fecharConfirmar()">Cancelar</button></div></div>';
+}
+function pillConfirmar() { return '<span class="pill" style="padding:2px 8px;font-size:11px;white-space:nowrap;display:inline-block;margin-top:6px;border-color:var(--ac);color:var(--ac)">aguardando confirmação</span>'; }
+function renderPendBanner() {
+  var el = document.getElementById("pendBanner"); if (!el) return;
+  var l = aguardandoConfirmacao().filter(function (x) { return !pendDispensados[x.tipo + "-" + x.f.id]; });
+  if (!l.length) { el.style.display = "none"; el.innerHTML = ""; return; }
+  el.style.display = "block";
+  el.innerHTML = '<div class="pendcard">' +
+    '<div style="font-weight:700;margin-bottom:2px">Tem fixo pra confirmar</div>' +
+    '<div class="mut sm" style="margin-bottom:12px">Esses venceram e pedem confirmação antes de contar no total.</div>' +
+    l.map(function (x) {
+      var f = x.f, v = valorNoMes(f, mesAtual());
+      return '<div class="pendrow"><div><b>' + esc(f.desc) + '</b><br><span class="mut sm">' + brl(v) + (x.tipo === "i" && f.quem ? " · " + esc(f.quem) : "") + '</span></div>' +
+        '<div style="display:flex;gap:6px"><button class="btn2 sm" onclick="dispensarPend(\'' + x.tipo + '\',' + f.id + ')">Depois</button><button class="sm" onclick="confirmarRapido(\'' + x.tipo + '\',' + f.id + ')">Confirmar</button></div></div>';
+    }).join("") + "</div>";
+}
+function aguardandoConfirmacao() {
+  var m = mesAtual(), out = [];
+  dados.fixos.forEach(function (f) { if (precisaConfirmar(f, m)) out.push({ tipo: "g", f: f }); });
+  dados.fixosE.forEach(function (f) { if (precisaConfirmar(f, m)) out.push({ tipo: "e", f: f }); });
+  dados.indF.forEach(function (f) { if (precisaConfirmar(f, m)) out.push({ tipo: "i", f: f }); });
+  return out;
+}
+function totalFixo(f) { return mesesAtivos(f).reduce(function (s, m) { return contaNoMes(f, m) ? s + valorContabil(f, m) : s; }, 0); }
 function pendentes() {
   var h = mesAtual(), out = [];
   dados.fixos.forEach(function (f) { if (mesesAtivos(f).indexOf(h) !== -1 && !jaDescontou(f, h)) out.push({ f: f, valor: valorNoMes(f, h), dia: diaDe(f, h) }); });
@@ -612,8 +680,8 @@ function addFixoE() {
   var v = num(gv("xVal")), tipo = gv("xTipo"), n = parseInt(gv("xParc"), 10), ini = gv("xIni") || mesAtual(), dia = parseInt(gv("xDia"), 10);
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
   if (tipo === "p" && (!n || n < 2)) { alert_("Informe o número de meses (2 ou mais)."); return; }
-  dados.fixosE.push({ id: Date.now(), desc: gv("xDesc").trim() || "Entrada fixa", inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }] });
-  document.getElementById("xDesc").value = ""; document.getElementById("xVal").value = ""; document.getElementById("xParc").value = ""; document.getElementById("xDia").value = "";
+  dados.fixosE.push({ id: Date.now(), desc: gv("xDesc").trim() || "Entrada fixa", inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("xConfNovo").checked, conf: {} });
+  document.getElementById("xDesc").value = ""; document.getElementById("xVal").value = ""; document.getElementById("xParc").value = ""; document.getElementById("xDia").value = ""; document.getElementById("xConfNovo").checked = false;
   salvar(); render();
 }
 function acharE(id) { return dados.fixosE.filter(function (x) { return x.id === id; })[0]; }
@@ -637,6 +705,8 @@ function renderFixosE() {
   var el = document.getElementById("fixosE"), hoje = mesAtual();
   if (!dados.fixosE.length) { el.innerHTML = '<p class="vazio">Nenhuma entrada fixa ainda.</p>'; return; }
   el.innerHTML = dados.fixosE.map(function (f) {
+    if (confAtivo && confAtivo.tipo === "e" && confAtivo.id === f.id) return formConfirmar(f, "e");
+    var pend = precisaConfirmar(f, hoje);
     var meses = mesesAtivos(f), atual = valorNoMes(f, hoje < f.inicio ? f.inicio : hoje), st;
     var fim = f.parcelas && idx(hoje) > idx(f.inicio) + f.parcelas - 1;
     if (f.fim) st = "encerrada em " + mesFmt(f.fim);
@@ -644,8 +714,8 @@ function renderFixosE() {
     else if (f.parcelas) st = fim ? "concluída" : "mês " + meses.length + "/" + f.parcelas;
     else st = "todo mês";
     var apF = '<button class="btn2" onclick="apagarFixoE(' + f.id + ')">' + (apFxE === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFxE === f.id ? '<button class="btn2" onclick="apFxE=null;render()">Cancelar</button>' : "");
-    var acoes = editandoE === f.id ? formEditFixo(f, 1) : '<div class="acoes"><button class="btn2" onclick="editandoE=' + f.id + ';editando=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarE(' + f.id + ')">Encerrar</button>') + apF + '</div>';
-    var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
+    var acoes = editandoE === f.id ? formEditFixo(f, 1) : '<div class="acoes">' + (pend ? '<button onclick="abrirConfirmar(\'e\',' + f.id + ')">Confirmar</button>' : "") + '<button class="btn2" onclick="editandoE=' + f.id + ';editando=null;confAtivo=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarE(' + f.id + ')">Encerrar</button>') + apF + '</div>';
+    var av = pend ? pillConfirmar() : ((!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="pos">+ ' + brl(atual) + '</b></div>' + acoes + '</div>';
   }).join("");
 }
@@ -665,6 +735,7 @@ function formEditFixo(f, e) {
     '<div class="row" id="efParcRow" style="' + (f.parcelas ? "" : "display:none") + '"><div><span class="lbl">' + (e ? "Nº de meses" : "Nº de parcelas") + '</span><input id="efParc" type="number" min="2" inputmode="numeric" value="' + (f.parcelas || "") + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Mês de início</span><input id="efIni" type="month" value="' + f.inicio + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Último mês (opcional; vazio = continua)</span><input id="efFim" type="month" value="' + (f.fim || "") + '"></div></div>' +
+    '<div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="efConf"' + (f.confirmar ? " checked" : "") + ' style="flex:none;width:40px"></div>' +
     '<div id="efErr" class="neg sm"></div>' +
     '<div class="acoes"><button onclick="salvarEdicao(' + (e || 0) + ',' + f.id + ')">Salvar</button><button class="btn2" onclick="editando=null;editandoE=null;editandoI=null;render()">Cancelar</button></div></div>';
 }
@@ -680,7 +751,7 @@ function salvarEdicao(e, id) {
   if (e === 2) f.quem = gv("efQuem").trim();
   f.dia = (dia >= 1 && dia <= 31) ? dia : null;
   f.parcelas = tipo === "p" ? n : null;
-  f.inicio = ini; f.fim = fim;
+  f.inicio = ini; f.fim = fim; f.confirmar = document.getElementById("efConf").checked; if (!f.conf) f.conf = {};
   if (v !== atual) {
     if (gv("efModo") === "todos") f.valores = [{ de: ini, valor: v }];
     else {
@@ -697,8 +768,8 @@ function addFixo() {
   if (!cat) { alert_("Crie uma categoria primeiro."); return; }
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
   if (tipo === "p" && (!n || n < 2)) { alert_("Informe o número de parcelas (2 ou mais)."); return; }
-  dados.fixos.push({ id: Date.now(), cat: cat, desc: gv("fDesc").trim() || cat, inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }] });
-  document.getElementById("fDesc").value = ""; document.getElementById("fVal").value = ""; document.getElementById("fParc").value = ""; document.getElementById("fDia").value = "";
+  dados.fixos.push({ id: Date.now(), cat: cat, desc: gv("fDesc").trim() || cat, inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("fConfNovo").checked, conf: {} });
+  document.getElementById("fDesc").value = ""; document.getElementById("fVal").value = ""; document.getElementById("fParc").value = ""; document.getElementById("fDia").value = ""; document.getElementById("fConfNovo").checked = false;
   salvar(); render();
 }
 function achar(id) { return dados.fixos.filter(function (x) { return x.id === id; })[0]; }
@@ -718,6 +789,8 @@ function renderFixos() {
   var el = document.getElementById("fixos"), hoje = mesAtual();
   if (!dados.fixos.length) { el.innerHTML = '<p class="vazio">Nenhum gasto fixo ainda.</p>'; return; }
   el.innerHTML = dados.fixos.map(function (f) {
+    if (confAtivo && confAtivo.tipo === "g" && confAtivo.id === f.id) return formConfirmar(f, "g");
+    var pend = precisaConfirmar(f, hoje);
     var meses = mesesAtivos(f), atual = valorNoMes(f, hoje < f.inicio ? f.inicio : hoje), st;
     var quitado = f.parcelas && idx(hoje) > idx(f.inicio) + f.parcelas - 1;
     if (f.fim) st = "encerrado em " + mesFmt(f.fim);
@@ -725,8 +798,8 @@ function renderFixos() {
     else if (f.parcelas) st = quitado ? "quitado" : "parcela " + meses.length + "/" + f.parcelas;
     else st = "todo mês";
     var apF = '<button class="btn2" onclick="apagarFixo(' + f.id + ')">' + (apFx === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFx === f.id ? '<button class="btn2" onclick="apFx=null;render()">Cancelar</button>' : "");
-    var acoes = editando === f.id ? formEditFixo(f, 0) : '<div class="acoes"><button class="btn2" onclick="editando=' + f.id + ';editandoE=null;render()">Editar</button>' + ((f.fim || quitado) ? "" : '<button class="btn2" onclick="encerrar(' + f.id + ')">Encerrar</button>') + apF + '</div>';
-    var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
+    var acoes = editando === f.id ? formEditFixo(f, 0) : '<div class="acoes">' + (pend ? '<button onclick="abrirConfirmar(\'g\',' + f.id + ')">Confirmar</button>' : "") + '<button class="btn2" onclick="editando=' + f.id + ';editandoE=null;confAtivo=null;render()">Editar</button>' + ((f.fim || quitado) ? "" : '<button class="btn2" onclick="encerrar(' + f.id + ')">Encerrar</button>') + apF + '</div>';
+    var av = pend ? pillConfirmar() : ((!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + esc(f.cat) + " · " + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="neg">' + brl(atual) + '</b></div>' + acoes + '</div>';
   }).join("");
 }
@@ -739,9 +812,9 @@ function mensal() {
   function get(m) { return M[m] || (M[m] = { rec: 0, gas: 0, cats: {} }); }
   function soma(o, c, v) { o.gas += v; o.cats[c] = (o.cats[c] || 0) + v; }
   dados.entradas.forEach(function (e) { get(chaveMes(e.ts)).rec += e.valor; });
-  dados.fixosE.forEach(function (f) { mesesAtivos(f).forEach(function (m) { if (jaDescontou(f, m)) get(m).rec += valorNoMes(f, m); }); });
+  dados.fixosE.forEach(function (f) { mesesAtivos(f).forEach(function (m) { if (contaNoMes(f, m)) get(m).rec += valorContabil(f, m); }); });
   dados.gastos.forEach(function (g) { soma(get(chaveMes(g.ts)), g.cat, g.valor); });
-  dados.fixos.forEach(function (f) { mesesAtivos(f).forEach(function (m) { if (jaDescontou(f, m)) soma(get(m), f.cat, valorNoMes(f, m)); }); });
+  dados.fixos.forEach(function (f) { mesesAtivos(f).forEach(function (m) { if (contaNoMes(f, m)) soma(get(m), f.cat, valorContabil(f, m)); }); });
   get(mesAtual());
   var ks = Object.keys(M).sort(), out = [];
   for (var i = idx(ks[0]); i <= idx(ks[ks.length - 1]); i++) { var k = chaveIdx(i); out.push({ mes: k, d: get(k) }); }
@@ -1235,8 +1308,8 @@ function addIndF() {
   var v = num(gv("niVal")), tipo = gv("niTipo"), n = parseInt(gv("niParc"), 10), ini = gv("niIni") || mesAtual(), dia = parseInt(gv("niDia"), 10);
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
   if (tipo === "p" && (!n || n < 2)) { alert_("Informe o número de meses (2 ou mais)."); return; }
-  dados.indF.push({ id: Date.now(), desc: gv("niDesc").trim() || "Gasto indireto fixo", quem: gv("niQuem").trim(), inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }] });
-  ["niDesc", "niQuem", "niVal", "niParc", "niDia"].forEach(function (id) { document.getElementById(id).value = ""; });
+  dados.indF.push({ id: Date.now(), desc: gv("niDesc").trim() || "Gasto indireto fixo", quem: gv("niQuem").trim(), inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("niConfNovo").checked, conf: {} });
+  ["niDesc", "niQuem", "niVal", "niParc", "niDia"].forEach(function (id) { document.getElementById(id).value = ""; }); document.getElementById("niConfNovo").checked = false;
   salvar(); render();
 }
 function apagarInd(id) {
@@ -1250,15 +1323,17 @@ function apagarIndF(id) {
 }
 function indResumo(m) {
   var av = dados.ind.filter(function (x) { return chaveMes(x.ts) === m; }), fx = dados.indF.filter(function (f) { return mesesAtivos(f).indexOf(m) !== -1; });
-  var sa = av.reduce(function (s, x) { return s + x.valor; }, 0), sf = fx.reduce(function (s, f) { return s + valorNoMes(f, m); }, 0), pes = {};
+  var sa = av.reduce(function (s, x) { return s + x.valor; }, 0), sf = fx.reduce(function (s, f) { return contaNoMes(f, m) ? s + valorContabil(f, m) : s; }, 0), pes = {};
   function p(q, v) { var k = (q || "").trim().toLowerCase() || "?"; if (!pes[k]) pes[k] = { nome: (q || "").trim() || "Não informado", v: 0 }; pes[k].v += v; }
-  av.forEach(function (x) { p(x.quem, x.valor); }); fx.forEach(function (f) { p(f.quem, valorNoMes(f, m)); });
+  av.forEach(function (x) { p(x.quem, x.valor); }); fx.forEach(function (f) { if (contaNoMes(f, m)) p(f.quem, valorContabil(f, m)); });
   return { av: av, fx: fx, sa: sa, sf: sf, total: sa + sf, pessoas: Object.keys(pes).map(function (k) { return pes[k]; }).sort(function (a, b) { return b.v - a.v; }) };
 }
 function renderIndF() {
   var el = document.getElementById("indF"), hoje = mesAtual();
   if (!dados.indF.length) { el.innerHTML = '<p class="vazio">Nenhum gasto indireto fixo ainda.</p>'; return; }
   el.innerHTML = dados.indF.map(function (f) {
+    if (confAtivo && confAtivo.tipo === "i" && confAtivo.id === f.id) return formConfirmar(f, "i");
+    var pend = precisaConfirmar(f, hoje);
     var meses = mesesAtivos(f), atual = valorNoMes(f, hoje < f.inicio ? f.inicio : hoje), st;
     var fim = f.parcelas && idx(hoje) > idx(f.inicio) + f.parcelas - 1;
     if (f.fim) st = "encerrado em " + mesFmt(f.fim);
@@ -1266,14 +1341,14 @@ function renderIndF() {
     else if (f.parcelas) st = fim ? "concluído" : "mês " + meses.length + "/" + f.parcelas;
     else st = "todo mês";
     var apF = '<button class="btn2" onclick="apagarIndF(' + f.id + ')">' + (apFxI === f.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apFxI === f.id ? '<button class="btn2" onclick="apFxI=null;render()">Cancelar</button>' : "");
-    var acoes = editandoI === f.id ? formEditFixo(f, 2) : '<div class="acoes"><button class="btn2" onclick="editandoI=' + f.id + ';editando=null;editandoE=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarI(' + f.id + ')">Encerrar</button>') + apF + "</div>";
-    var av = (!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "";
+    var acoes = editandoI === f.id ? formEditFixo(f, 2) : '<div class="acoes">' + (pend ? '<button onclick="abrirConfirmar(\'i\',' + f.id + ')">Confirmar</button>' : "") + '<button class="btn2" onclick="editandoI=' + f.id + ';editando=null;editandoE=null;confAtivo=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarI(' + f.id + ')">Encerrar</button>') + apF + "</div>";
+    var av = pend ? pillConfirmar() : ((!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
   }).join("");
 }
 function renderInd() {
   var m = indMesSel(), r = indResumo(m), hoje = indResumo(mesAtual());
-  var proprio = dados.gastos.filter(function (g) { return chaveMes(g.ts) === m; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return mesesAtivos(f).indexOf(m) !== -1 && jaDescontou(f, m); }).reduce(function (s, f) { return s + valorNoMes(f, m); }, 0);
+  var proprio = dados.gastos.filter(function (g) { return chaveMes(g.ts) === m; }).reduce(function (s, g) { return s + g.valor; }, 0) + dados.fixos.filter(function (f) { return contaNoMes(f, m); }).reduce(function (s, f) { return s + valorContabil(f, m); }, 0);
   document.getElementById("indMini").textContent = brl(hoje.total);
   document.getElementById("indMesIn").value = m;
   document.getElementById("indTot").textContent = brl(r.total);
@@ -1381,11 +1456,11 @@ function renderTerc() {
   }).join("") : '<p class="vazio">Nenhum lançamento ainda.</p>';
   montarSelects();
 }
-var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); renderInd(); renderTerc(); };
-ultimos(); renderInd(); renderTerc();
+var render0 = render; render = function () { render0.apply(this, arguments); ultimos(); renderInd(); renderTerc(); renderPendBanner(); };
+ultimos(); renderInd(); renderTerc(); renderPendBanner();
 carregarDownloads();
 iniciarArrasto("sv"); iniciarArrasto("hue");
-document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null && editandoI === null && editandoT === null) render(); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden && edReg === null && editando === null && editandoE === null && editandoI === null && editandoT === null && confAtivo === null) render(); });
 iniciarSync();
 </script>
 <script>
