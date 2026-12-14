@@ -325,7 +325,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="row"><select id="fTipo" onchange="document.getElementById('fParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Parcelado</option></select><input id="fParc" type="number" min="2" inputmode="numeric" placeholder="Nº de parcelas" style="display:none"></div>
   <div class="row"><div><span class="lbl">Dia do mês em que é descontado (opcional)</span><input id="fDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 10"></div></div>
   <div class="row"><input id="fIni" type="month"><button onclick="addFixo()">Adicionar</button></div>
-  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="fConfNovo" style="flex:none;width:40px"></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Confirmar manualmente ao vencer <span class="mut sm" style="display:block">Pra quando o valor pode mudar um pouco. A data do fixo continua a mesma.</span></span><input type="checkbox" class="sw2" id="fConfNovo" style="flex:none;width:40px"></div>
   <div class="mut">O mês de início conta a partir dali; pode ser um mês passado.</div>
 </div>
 </div>
@@ -353,7 +353,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <div class="row"><select id="niTipo" onchange="document.getElementById('niParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="niParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
     <div class="row"><div><span class="lbl">Dia do mês (opcional)</span><input id="niDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 10"></div></div>
     <div class="row"><input id="niIni" type="month"><button onclick="addIndF()">Adicionar</button></div>
-    <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="niConfNovo" style="flex:none;width:40px"></div>
+    <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Confirmar manualmente ao vencer <span class="mut sm" style="display:block">Pra quando o valor pode mudar um pouco. A data do fixo continua a mesma.</span></span><input type="checkbox" class="sw2" id="niConfNovo" style="flex:none;width:40px"></div>
     <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
   </div></div>
   <datalist id="quemLista"></datalist>
@@ -373,7 +373,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="row"><select id="xTipo" onchange="document.getElementById('xParc').style.display = this.value === 'p' ? '' : 'none'"><option value="s">Todo mês, sem prazo</option><option value="p">Por tempo determinado</option></select><input id="xParc" type="number" min="2" inputmode="numeric" placeholder="Nº de meses" style="display:none"></div>
   <div class="row"><div><span class="lbl">Dia do mês em que o dinheiro chega (opcional)</span><input id="xDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Ex.: 5"></div></div>
   <div class="row"><input id="xIni" type="month"><button onclick="addFixoE()">Adicionar</button></div>
-  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="xConfNovo" style="flex:none;width:40px"></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Confirmar manualmente ao vencer <span class="mut sm" style="display:block">Pra quando o valor pode mudar um pouco. A data do fixo continua a mesma.</span></span><input type="checkbox" class="sw2" id="xConfNovo" style="flex:none;width:40px"></div>
   <div class="mut sm">O mês de início conta a partir dali; pode ser um mês passado.</div>
 </div>
 </div>
@@ -638,7 +638,7 @@ function formConfirmar(f, tipo) {
   var sugerido = valorNoMes(f, mesAtual());
   return '<div class="item" style="display:block">' +
     '<div style="font-weight:600;margin-bottom:4px">' + esc(f.desc) + '</div>' +
-    '<div class="mut sm" style="margin-bottom:10px">Confirme o valor descontado agora. Isso não muda o dia' + (f.dia ? " " + f.dia : "") + ' do fixo — só registra esta vez, com a data de hoje.</div>' +
+    '<div class="mut sm" style="margin-bottom:10px">Foi esse o valor? A data do fixo' + (f.dia ? " (dia " + f.dia + ")" : "") + ' continua a mesma; isso só registra o valor de agora, com a data de hoje.</div>' +
     '<div class="row"><input id="cfVal" inputmode="decimal" value="' + String(sugerido).replace(".", ",") + '"></div>' +
     '<div class="acoes"><button onclick="salvarConfirmar()">Confirmar</button><button class="btn2" onclick="fecharConfirmar()">Cancelar</button></div></div>';
 }
@@ -649,8 +649,8 @@ function renderPendBanner() {
   if (!l.length) { el.style.display = "none"; el.innerHTML = ""; return; }
   el.style.display = "block";
   el.innerHTML = '<div class="pendcard">' +
-    '<div style="font-weight:700;margin-bottom:2px">Tem fixo pra confirmar</div>' +
-    '<div class="mut sm" style="margin-bottom:12px">Esses venceram e pedem confirmação antes de contar no total.</div>' +
+    '<div style="font-weight:700;margin-bottom:2px">Confirme o que já venceu</div>' +
+    '<div class="mut sm" style="margin-bottom:12px">O valor abaixo é o combinado. Toque em Confirmar se bateu certinho, ou ajuste na aba de Fixos.</div>' +
     l.map(function (x) {
       var f = x.f, v = valorNoMes(f, mesAtual());
       return '<div class="pendrow"><div><b>' + esc(f.desc) + '</b><br><span class="mut sm">' + brl(v) + (x.tipo === "i" && f.quem ? " · " + esc(f.quem) : "") + '</span></div>' +
@@ -735,7 +735,7 @@ function formEditFixo(f, e) {
     '<div class="row" id="efParcRow" style="' + (f.parcelas ? "" : "display:none") + '"><div><span class="lbl">' + (e ? "Nº de meses" : "Nº de parcelas") + '</span><input id="efParc" type="number" min="2" inputmode="numeric" value="' + (f.parcelas || "") + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Mês de início</span><input id="efIni" type="month" value="' + f.inicio + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Último mês (opcional; vazio = continua)</span><input id="efFim" type="month" value="' + (f.fim || "") + '"></div></div>' +
-    '<div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pedir confirmação ao vencer <span class="mut sm" style="display:block">O valor pode variar; a data do fixo não muda.</span></span><input type="checkbox" class="sw2" id="efConf"' + (f.confirmar ? " checked" : "") + ' style="flex:none;width:40px"></div>' +
+    '<div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Confirmar manualmente ao vencer <span class="mut sm" style="display:block">Pra quando o valor pode mudar um pouco. A data do fixo continua a mesma.</span></span><input type="checkbox" class="sw2" id="efConf"' + (f.confirmar ? " checked" : "") + ' style="flex:none;width:40px"></div>' +
     '<div id="efErr" class="neg sm"></div>' +
     '<div class="acoes"><button onclick="salvarEdicao(' + (e || 0) + ',' + f.id + ')">Salvar</button><button class="btn2" onclick="editando=null;editandoE=null;editandoI=null;render()">Cancelar</button></div></div>';
 }
