@@ -146,6 +146,11 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 #pendBanner{display:none;margin-bottom:16px}
 .pendcard{border:1px solid var(--ac);border-radius:16px;padding:14px;background:var(--card);box-shadow:0 10px 30px -12px color-mix(in srgb,var(--ac) 55%,transparent)}
 .pendrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+
+.contas{display:flex;align-items:flex-end;gap:14px;margin-bottom:2px}
+.conta-col{flex:1;min-width:0}
+.conta-div{width:1px;align-self:stretch;background:var(--line)}
+.saldo-sec{font-size:22px;margin:2px 0 8px}
 .tab{display:none}.tab.on{display:block}
 main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #abas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -196,8 +201,19 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <section class="tab on" id="tab-inicio">
 <div id="pendBanner"></div>
 <div class="card hero">
-  <div class="mut">Saldo</div>
-  <div class="saldo" id="saldo">R$ 0,00</div>
+  <div class="contas">
+    <div class="conta-col">
+      <div class="mut sm">Conta</div>
+      <div class="saldo" id="saldo">R$ 0,00</div>
+    </div>
+    <div class="conta-div"></div>
+    <div class="conta-col">
+      <div class="mut sm">Dinheiro físico</div>
+      <div class="saldo saldo-sec" id="saldoFis">R$ 0,00</div>
+    </div>
+  </div>
+  <button class="btn2 sm" id="fisBt" style="margin:2px 0 8px;display:none" onclick="alternar('fisDet','fisBt','Ver recebido e gasto em dinheiro','Esconder detalhes do dinheiro')">Ver recebido e gasto em dinheiro</button>
+  <div id="fisDet" style="display:none"></div>
   <button class="btn2 sm" id="pendBt" style="margin:2px 0 8px;display:none" onclick="alternar('pend','pendBt','Ver o que falta receber e descontar','Esconder detalhes')">Ver o que falta receber e descontar</button>
   <div id="pend" style="display:none"></div>
   <div class="tot">
@@ -308,6 +324,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div id="lancar">
   <div class="shh"><h2 style="margin:0">Lançar</h2><button class="ibtn" onclick="fecharLancar()" aria-label="Fechar">✕</button></div>
   <div class="seg"><button id="sgG" class="on" onclick="lancarTipo('g')">Gasto</button><button id="sgE" onclick="lancarTipo('e')">Entrada</button><button id="sgI" onclick="lancarTipo('i')">Indireto</button><button id="sgT" onclick="lancarTipo('t')">Terceiro</button></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px" id="lOrigRow"><span>Pago com</span><div class="seg" style="flex:1;max-width:200px;margin:0 0 0 12px"><button type="button" id="ocConta" class="on" onclick="lOrig='conta';syncOrig()">Conta</button><button type="button" id="ocDinheiro" onclick="lOrig='dinheiro';syncOrig()">Dinheiro</button></div></div>
   <div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Repete todo mês (fixo)</span><input type="checkbox" class="sw2" id="lFixo" onchange="lancarAtual()" style="flex:none;width:40px"></div>
   <div id="fm-g"><div class="card">
   <h2>Adicionar gasto</h2>
@@ -458,9 +475,9 @@ function quando(ts) {
 function addEntrada() {
   var v = num(document.getElementById("eVal").value);
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
-  dados.entradas.push({ desc: document.getElementById("eDesc").value.trim() || "Entrada", valor: v, ts: lerData("eData") });
+  dados.entradas.push({ desc: document.getElementById("eDesc").value.trim() || "Entrada", valor: v, ts: lerData("eData"), origem: lOrig });
   document.getElementById("eData").value = "";
-  document.getElementById("eDesc").value = ""; document.getElementById("eVal").value = "";
+  document.getElementById("eDesc").value = ""; document.getElementById("eVal").value = ""; lOrig = "conta"; syncOrig();
   salvar(); render();
 }
 var metaEditando = null;
@@ -482,17 +499,27 @@ function addGasto() {
   var v = num(document.getElementById("gVal").value);
   if (!cat) { alert_("Crie uma categoria primeiro."); return; }
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
-  dados.gastos.push({ cat: cat, desc: document.getElementById("gDesc").value.trim() || cat, valor: v, ts: lerData("gData") });
+  dados.gastos.push({ cat: cat, desc: document.getElementById("gDesc").value.trim() || cat, valor: v, ts: lerData("gData"), origem: lOrig });
   document.getElementById("gData").value = "";
-  document.getElementById("gDesc").value = ""; document.getElementById("gVal").value = "";
+  document.getElementById("gDesc").value = ""; document.getElementById("gVal").value = ""; lOrig = "conta"; syncOrig();
   salvar(); render();
 }
 function toast(m, ok) { var t = document.createElement("div"); t.className = "toast" + (ok ? " ok" : ""); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
 function alert_(msg) { toast(msg, false); }
 
+function naoDinheiro(x) { return x.origem !== "dinheiro"; }
+function ehDinheiro(x) { return x.origem === "dinheiro"; }
 function render() {
-  var rec = dados.entradas.reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixosE.reduce(function (s, f) { return s + totalFixo(f); }, 0);
-  var gas = dados.gastos.reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixos.reduce(function (s, f) { return s + totalFixo(f); }, 0);
+  var rec = dados.entradas.filter(naoDinheiro).reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixosE.filter(naoDinheiro).reduce(function (s, f) { return s + totalFixo(f); }, 0);
+  var gas = dados.gastos.filter(naoDinheiro).reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixos.filter(naoDinheiro).reduce(function (s, f) { return s + totalFixo(f); }, 0);
+  var recFis = dados.entradas.filter(ehDinheiro).reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixosE.filter(ehDinheiro).reduce(function (s, f) { return s + totalFixo(f); }, 0);
+  var gasFis = dados.gastos.filter(ehDinheiro).reduce(function (s, x) { return s + x.valor; }, 0) + dados.fixos.filter(ehDinheiro).reduce(function (s, f) { return s + totalFixo(f); }, 0);
+  var saldoFis = recFis - gasFis;
+  var sf = document.getElementById("saldoFis");
+  sf.textContent = brl(saldoFis); sf.className = "saldo saldo-sec " + (saldoFis < 0 ? "neg" : "");
+  var temFis = dados.entradas.some(ehDinheiro) || dados.gastos.some(ehDinheiro) || dados.fixos.some(ehDinheiro) || dados.fixosE.some(ehDinheiro);
+  document.getElementById("fisBt").style.display = temFis ? "" : "none";
+  document.getElementById("fisDet").innerHTML = '<div class="tot" style="margin-bottom:10px"><div><span class="mut">Recebido</span><br><b class="pos">' + brl(recFis) + '</b></div><div><span class="mut">Gasto</span><br><b class="neg">' + brl(gasFis) + "</b></div></div>";
   var fm = mesAtual();
   var fixMes = dados.fixos.reduce(function (s, f) { return s + (mesesAtivos(f).indexOf(fm) !== -1 ? valorContabil(f, fm) : 0); }, 0);
   var saldo = rec - gas;
@@ -530,8 +557,8 @@ function render() {
   preencheDatas();
   montarSelects();
 
-  var todos = dados.entradas.map(function (e, i) { return { k: i * 2, tipo: "e", desc: e.desc, valor: e.valor, ts: e.ts, cat: "Entrada" }; })
-    .concat(dados.gastos.map(function (g, i) { return { k: i * 2 + 1, tipo: "g", desc: g.desc, valor: g.valor, ts: g.ts, cat: g.cat }; }))
+  var todos = dados.entradas.map(function (e, i) { return { k: i * 2, tipo: "e", desc: e.desc, valor: e.valor, ts: e.ts, cat: "Entrada", origem: e.origem }; })
+    .concat(dados.gastos.map(function (g, i) { return { k: i * 2 + 1, tipo: "g", desc: g.desc, valor: g.valor, ts: g.ts, cat: g.cat, origem: g.origem }; }))
     .sort(function (a, b) { return b.ts - a.ts; });
   var busca = (histBusca || "").trim().toLowerCase();
   var filtrados = busca ? todos.filter(function (x) { return (x.desc + " " + x.cat).toLowerCase().indexOf(busca) !== -1; }) : todos;
@@ -549,10 +576,11 @@ function histItem(x) {
       '<div class="row"><input id="rVal" inputmode="decimal" value="' + String(x.valor).replace(".", ",") + '"></div>' +
       (pos ? "" : '<div class="row"><select id="rCat">' + cs.map(function (c) { return "<option" + (c === x.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></div>") +
       '<div class="row"><div><span class="lbl">Data e hora</span><input id="rData" type="datetime-local" value="' + tsLocal(x.ts) + '"></div></div>' +
+      '<div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pago com</span><div class="seg" style="flex:1;max-width:200px;margin:0 0 0 12px"><button type="button" id="rOrigC" class="' + (x.origem === "dinheiro" ? "" : "on") + '" onclick="document.getElementById(\'rOrigC\').classList.add(\'on\');document.getElementById(\'rOrigD\').classList.remove(\'on\')">Conta</button><button type="button" id="rOrigD" class="' + (x.origem === "dinheiro" ? "on" : "") + '" onclick="document.getElementById(\'rOrigD\').classList.add(\'on\');document.getElementById(\'rOrigC\').classList.remove(\'on\')">Dinheiro</button></div></div>' +
       '<div class="acoes"><button onclick="salvarReg(' + x.k + ')">Salvar</button><button class="btn2" onclick="edReg=null;render()">Cancelar</button></div></div>';
   }
   var ap = apReg === x.k;
-  return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut">' + esc(x.cat) + " · " + quando(x.ts) + '</span></div>' +
+  return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut">' + esc(x.cat) + " · " + quando(x.ts) + (x.origem === "dinheiro" ? " · dinheiro" : "") + '</span></div>' +
     '<b class="' + (pos ? "pos" : "neg") + '">' + (pos ? "+" : "−") + " " + brl(x.valor) + '</b></div>' +
     '<div class="acoes"><button class="btn2" onclick="edReg=' + x.k + ';apReg=null;render()">Editar</button><button class="btn2" onclick="apagarReg(' + x.k + ')">' + (ap ? "Confirmar apagar" : "Apagar") + '</button>' + (ap ? '<button class="btn2" onclick="apReg=null;render()">Cancelar</button>' : "") + '</div></div>';
 }
@@ -563,6 +591,7 @@ function salvarReg(k) {
   r.valor = v; r.desc = gv("rDesc").trim() || r.desc;
   if (!isNaN(t)) r.ts = t;
   if (k % 2) r.cat = gv("rCat");
+  var elROD = document.getElementById("rOrigD"); r.origem = elROD && elROD.classList.contains("on") ? "dinheiro" : "conta";
   edReg = null; salvar(); render();
 }
 function apagarReg(k) {
@@ -611,8 +640,8 @@ function valorContabil(f, m) { return (f.confirmar && f.conf && f.conf[m]) ? f.c
 function listaFx(tipo) { return tipo === "g" ? dados.fixos : tipo === "e" ? dados.fixosE : dados.indF; }
 function materializar(tipo, f, valor) {
   var m = mesAtual(), ts = Date.now();
-  if (tipo === "g") dados.gastos.push({ cat: f.cat, desc: f.desc, valor: valor, ts: ts });
-  else if (tipo === "e") dados.entradas.push({ desc: f.desc, valor: valor, ts: ts });
+  if (tipo === "g") dados.gastos.push({ cat: f.cat, desc: f.desc, valor: valor, ts: ts, origem: f.origem });
+  else if (tipo === "e") dados.entradas.push({ desc: f.desc, valor: valor, ts: ts, origem: f.origem });
   else dados.ind.push({ id: ts, desc: f.desc, quem: f.quem || "", valor: valor, ts: ts });
   if (!f.conf) f.conf = {};
   f.conf[m] = { ts: ts, valor: valor };
@@ -680,8 +709,8 @@ function addFixoE() {
   var v = num(gv("xVal")), tipo = gv("xTipo"), n = parseInt(gv("xParc"), 10), ini = gv("xIni") || mesAtual(), dia = parseInt(gv("xDia"), 10);
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
   if (tipo === "p" && (!n || n < 2)) { alert_("Informe o número de meses (2 ou mais)."); return; }
-  dados.fixosE.push({ id: Date.now(), desc: gv("xDesc").trim() || "Entrada fixa", inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("xConfNovo").checked, conf: {} });
-  document.getElementById("xDesc").value = ""; document.getElementById("xVal").value = ""; document.getElementById("xParc").value = ""; document.getElementById("xDia").value = ""; document.getElementById("xConfNovo").checked = false;
+  dados.fixosE.push({ id: Date.now(), desc: gv("xDesc").trim() || "Entrada fixa", inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("xConfNovo").checked, conf: {}, origem: lOrig });
+  document.getElementById("xDesc").value = ""; document.getElementById("xVal").value = ""; document.getElementById("xParc").value = ""; document.getElementById("xDia").value = ""; document.getElementById("xConfNovo").checked = false; lOrig = "conta"; syncOrig();
   salvar(); render();
 }
 function acharE(id) { return dados.fixosE.filter(function (x) { return x.id === id; })[0]; }
@@ -735,6 +764,7 @@ function formEditFixo(f, e) {
     '<div class="row" id="efParcRow" style="' + (f.parcelas ? "" : "display:none") + '"><div><span class="lbl">' + (e ? "Nº de meses" : "Nº de parcelas") + '</span><input id="efParc" type="number" min="2" inputmode="numeric" value="' + (f.parcelas || "") + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Mês de início</span><input id="efIni" type="month" value="' + f.inicio + '"></div></div>' +
     '<div class="row"><div><span class="lbl">Último mês (opcional; vazio = continua)</span><input id="efFim" type="month" value="' + (f.fim || "") + '"></div></div>' +
+    (e !== 2 ? '<div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Pago com</span><div class="seg" style="flex:1;max-width:200px;margin:0 0 0 12px"><button type="button" id="efOrigC" class="' + (f.origem === "dinheiro" ? "" : "on") + '" onclick="document.getElementById(\'efOrigC\').classList.add(\'on\');document.getElementById(\'efOrigD\').classList.remove(\'on\')">Conta</button><button type="button" id="efOrigD" class="' + (f.origem === "dinheiro" ? "on" : "") + '" onclick="document.getElementById(\'efOrigD\').classList.add(\'on\');document.getElementById(\'efOrigC\').classList.remove(\'on\')">Dinheiro</button></div></div>' : "") +
     '<div class="row" style="align-items:center;justify-content:space-between;margin:2px 0 10px"><span>Confirmar manualmente ao vencer <span class="mut sm" style="display:block">Pra quando o valor pode mudar um pouco. A data do fixo continua a mesma.</span></span><input type="checkbox" class="sw2" id="efConf"' + (f.confirmar ? " checked" : "") + ' style="flex:none;width:40px"></div>' +
     '<div id="efErr" class="neg sm"></div>' +
     '<div class="acoes"><button onclick="salvarEdicao(' + (e || 0) + ',' + f.id + ')">Salvar</button><button class="btn2" onclick="editando=null;editandoE=null;editandoI=null;render()">Cancelar</button></div></div>';
@@ -752,6 +782,7 @@ function salvarEdicao(e, id) {
   f.dia = (dia >= 1 && dia <= 31) ? dia : null;
   f.parcelas = tipo === "p" ? n : null;
   f.inicio = ini; f.fim = fim; f.confirmar = document.getElementById("efConf").checked; if (!f.conf) f.conf = {};
+  if (e !== 2) { var elOD = document.getElementById("efOrigD"); f.origem = elOD && elOD.classList.contains("on") ? "dinheiro" : "conta"; }
   if (v !== atual) {
     if (gv("efModo") === "todos") f.valores = [{ de: ini, valor: v }];
     else {
@@ -768,8 +799,8 @@ function addFixo() {
   if (!cat) { alert_("Crie uma categoria primeiro."); return; }
   if (v === null || v <= 0) { alert_("Informe um valor maior que zero."); return; }
   if (tipo === "p" && (!n || n < 2)) { alert_("Informe o número de parcelas (2 ou mais)."); return; }
-  dados.fixos.push({ id: Date.now(), cat: cat, desc: gv("fDesc").trim() || cat, inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("fConfNovo").checked, conf: {} });
-  document.getElementById("fDesc").value = ""; document.getElementById("fVal").value = ""; document.getElementById("fParc").value = ""; document.getElementById("fDia").value = ""; document.getElementById("fConfNovo").checked = false;
+  dados.fixos.push({ id: Date.now(), cat: cat, desc: gv("fDesc").trim() || cat, inicio: ini, dia: (dia >= 1 && dia <= 31) ? dia : null, parcelas: tipo === "p" ? n : null, fim: null, valores: [{ de: ini, valor: v }], confirmar: document.getElementById("fConfNovo").checked, conf: {}, origem: lOrig });
+  document.getElementById("fDesc").value = ""; document.getElementById("fVal").value = ""; document.getElementById("fParc").value = ""; document.getElementById("fDia").value = ""; document.getElementById("fConfNovo").checked = false; lOrig = "conta"; syncOrig();
   salvar(); render();
 }
 function achar(id) { return dados.fixos.filter(function (x) { return x.id === id; })[0]; }
@@ -1271,15 +1302,19 @@ function irAba(n) {
 function alternar(id, btn, a, b) { var e = document.getElementById(id), x = document.getElementById(btn), abrir = e.style.display === "none"; e.style.display = abrir ? "block" : "none"; x.textContent = abrir ? b : a; }
 function alternarBkp() { var b = document.getElementById("bkpBox"), m = document.getElementById("miBkp"), abrir = b.style.display === "none"; b.style.display = abrir ? "block" : "none"; m.classList.toggle("on", abrir); }
 function alternarCats() { var b = document.getElementById("catsBox"), m = document.getElementById("miCats"), abrir = b.style.display === "none"; b.style.display = abrir ? "block" : "none"; m.classList.toggle("on", abrir); }
+var lOrig = "conta";
+function syncOrig() { document.getElementById("ocConta").classList.toggle("on", lOrig === "conta"); document.getElementById("ocDinheiro").classList.toggle("on", lOrig === "dinheiro"); }
 function lancarTipo(t) { LT = t; lancarAtual(); }
 function lancarAtual() {
   var linhaFixo = document.getElementById("lFixo").parentNode;
   if (linhaFixo) linhaFixo.style.display = LT === "t" ? "none" : "flex";
+  var linhaOrig = document.getElementById("lOrigRow");
+  if (linhaOrig) linhaOrig.style.display = (LT === "g" || LT === "e") ? "flex" : "none";
   var id = LT === "t" ? "t" : LT + (document.getElementById("lFixo").checked ? "f" : "");
   ["g", "gf", "e", "ef", "i", "if", "t"].forEach(function (k) { document.getElementById("fm-" + k).style.display = k === id ? "block" : "none"; });
   document.getElementById("sgG").classList.toggle("on", LT === "g"); document.getElementById("sgE").classList.toggle("on", LT === "e"); document.getElementById("sgI").classList.toggle("on", LT === "i"); document.getElementById("sgT").classList.toggle("on", LT === "t");
 }
-function abrirLancar() { if (ABA === "ind" && LT !== "t") LT = "i"; else if (LT === "i" && ABA !== "ind") LT = "g"; if (LT !== "t") document.getElementById("lFixo").checked = ABA === "fixos"; preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
+function abrirLancar() { if (ABA === "ind" && LT !== "t") LT = "i"; else if (LT === "i" && ABA !== "ind") LT = "g"; if (LT !== "t") document.getElementById("lFixo").checked = ABA === "fixos"; lOrig = "conta"; syncOrig(); preencheDatas(); lancarAtual(); document.getElementById("lcbk").classList.add("on"); document.getElementById("lancar").classList.add("on"); }
 function fecharLancar() { document.getElementById("lcbk").classList.remove("on"); document.getElementById("lancar").classList.remove("on"); }
 function totalLanc() { return dados.entradas.length + dados.gastos.length + dados.fixos.length + (dados.fixosE || []).length + dados.ind.length + dados.indF.length + dados.terc.length; }
 ["addEntrada", "addGasto", "addFixo", "addFixoE", "addInd", "addIndF", "addTerc"].forEach(function (n) {
