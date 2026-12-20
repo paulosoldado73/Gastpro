@@ -23,18 +23,18 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 body{margin:0;background:var(--bg);background-image:var(--bgi,none);background-attachment:fixed;min-height:100vh;color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:0 0 12px}
-h2{font-size:16px;margin:0 0 10px}
-.card{background:var(--card);background-image:var(--cardi,none);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
-.saldo{font-size:34px;font-weight:700;margin:2px 0 8px}
+h2{font-size:15px;font-weight:700;letter-spacing:-.1px;margin:0 0 14px}
+.card{background:var(--card);background-image:var(--cardi,none);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.saldo{font-size:32px;font-weight:700;margin:4px 0 10px}
 .neg{color:var(--neg)}.pos{color:var(--pos)}
 .row{display:flex;gap:8px;margin-bottom:8px}
 .row>*{flex:1;min-width:0}
 input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);width:100%}
 button{background:var(--ac);background-image:var(--aci,none);color:var(--acx);border-color:var(--ac);font-weight:600;cursor:pointer}
-.mut{color:var(--mut);font-size:14px}
-.item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.mut{color:var(--mut);font-size:13px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .item:first-of-type{border-top:0}
-.item b{white-space:nowrap}
+.item b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .vazio{color:var(--mut);font-size:14px;margin:4px 0}
 .tot{display:flex;gap:16px}
 .tot div{flex:1}
@@ -49,7 +49,7 @@ h2,.saldo,.mi{font-family:var(--fd)}
 .brand em{font-style:normal;background:var(--ac);background-image:var(--aci,none);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.2}
 .hero{border-color:color-mix(in srgb,var(--ac) 38%,var(--line));box-shadow:0 12px 32px -14px color-mix(in srgb,var(--ac) 55%,transparent)}
-.saldo{font-weight:800;letter-spacing:-1px}
+.saldo{font-weight:800;letter-spacing:-.4px}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .top h1{margin:0}
 .ibtn{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--tx);border:1px solid var(--line);flex:none}
@@ -125,7 +125,7 @@ th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-top:1px solid v
 th{color:var(--mut);font-weight:500;border-top:0}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .tt td{font-weight:700}
-h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
+h3{font-size:11px;margin:20px 0 10px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 
 #abertura{position:fixed;inset:0;z-index:99999;background:#060506;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .55s ease,visibility .55s}
 #abertura.fim{opacity:0;visibility:hidden}
@@ -150,7 +150,7 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--mut);font-weight:600}
 .contas{display:flex;align-items:flex-end;gap:14px;margin-bottom:2px}
 .conta-col{flex:1;min-width:0}
 .conta-div{width:1px;align-self:stretch;background:var(--line)}
-.saldo-sec{font-size:22px;margin:2px 0 8px}
+.saldo-sec{font-size:20px;margin:4px 0 10px}
 .tab{display:none}.tab.on{display:block}
 main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #abas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
