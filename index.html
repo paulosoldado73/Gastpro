@@ -38,8 +38,10 @@ button{background:var(--ac);background-image:var(--aci,none);color:var(--acx);bo
 .vazio{color:var(--mut);font-size:14px;margin:4px 0}
 .tot{display:flex;gap:16px}
 .tot div{flex:1}
-.btn2{background:transparent;color:var(--tx);border-color:var(--line);width:auto;padding:6px 10px;font-weight:500}
-.acoes{display:flex;gap:6px;margin-top:6px}
+.btn2{background:transparent;color:var(--tx);border-color:color-mix(in srgb,var(--line) 80%,transparent);width:auto;padding:7px 10px;font-weight:600;font-size:13px;border-radius:10px}
+.btn2.neg{color:var(--neg);border-color:color-mix(in srgb,var(--neg) 45%,var(--line))}
+.acoes{display:flex;gap:6px;margin-top:8px}
+.acoes button{flex:1}
 .warn{color:color-mix(in srgb,var(--warn) 78%,var(--mut) 22%)}
 .blue{color:color-mix(in srgb,var(--blue) 78%,var(--mut) 22%)}
 h2,.saldo,.mi{font-family:var(--fd)}
@@ -582,7 +584,7 @@ function histItem(x) {
   var ap = apReg === x.k;
   return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut">' + esc(x.cat) + " · " + quando(x.ts) + (x.origem === "dinheiro" ? " · dinheiro" : "") + '</span></div>' +
     '<b class="' + (pos ? "pos" : "neg") + '">' + (pos ? "+" : "−") + " " + brl(x.valor) + '</b></div>' +
-    '<div class="acoes"><button class="btn2" onclick="edReg=' + x.k + ';apReg=null;render()">Editar</button><button class="btn2" onclick="apagarReg(' + x.k + ')">' + (ap ? "Confirmar apagar" : "Apagar") + '</button>' + (ap ? '<button class="btn2" onclick="apReg=null;render()">Cancelar</button>' : "") + '</div></div>';
+    '<div class="acoes"><button class="btn2" onclick="edReg=' + x.k + ';apReg=null;render()">Editar</button><button class="btn2' + (ap ? " neg" : "") + '" onclick="apagarReg(' + x.k + ')">' + (ap ? "Confirmar apagar" : "Apagar") + '</button>' + (ap ? '<button class="btn2" onclick="apReg=null;render()">Cancelar</button>' : "") + '</div></div>';
 }
 function salvarReg(k) {
   var v = num(gv("rVal"));
@@ -742,7 +744,7 @@ function renderFixosE() {
     else if (f.inicio > hoje) st = "começa em " + mesFmt(f.inicio);
     else if (f.parcelas) st = fim ? "concluída" : "mês " + meses.length + "/" + f.parcelas;
     else st = "todo mês";
-    var apF = '<button class="btn2" onclick="apagarFixoE(' + f.id + ')">' + (apFxE === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFxE === f.id ? '<button class="btn2" onclick="apFxE=null;render()">Cancelar</button>' : "");
+    var apF = '<button class="btn2' + (apFxE === f.id ? " neg" : "") + '" onclick="apagarFixoE(' + f.id + ')">' + (apFxE === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFxE === f.id ? '<button class="btn2" onclick="apFxE=null;render()">Cancelar</button>' : "");
     var acoes = editandoE === f.id ? formEditFixo(f, 1) : '<div class="acoes">' + (pend ? '<button onclick="abrirConfirmar(\'e\',' + f.id + ')">Confirmar</button>' : "") + '<button class="btn2" onclick="editandoE=' + f.id + ';editando=null;confAtivo=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarE(' + f.id + ')">Encerrar</button>') + apF + '</div>';
     var av = pend ? pillConfirmar() : ((!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="pos">+ ' + brl(atual) + '</b></div>' + acoes + '</div>';
@@ -828,7 +830,7 @@ function renderFixos() {
     else if (f.inicio > hoje) st = "começa em " + mesFmt(f.inicio);
     else if (f.parcelas) st = quitado ? "quitado" : "parcela " + meses.length + "/" + f.parcelas;
     else st = "todo mês";
-    var apF = '<button class="btn2" onclick="apagarFixo(' + f.id + ')">' + (apFx === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFx === f.id ? '<button class="btn2" onclick="apFx=null;render()">Cancelar</button>' : "");
+    var apF = '<button class="btn2' + (apFx === f.id ? " neg" : "") + '" onclick="apagarFixo(' + f.id + ')">' + (apFx === f.id ? "Confirmar apagar" : "Apagar") + '</button>' + (apFx === f.id ? '<button class="btn2" onclick="apFx=null;render()">Cancelar</button>' : "");
     var acoes = editando === f.id ? formEditFixo(f, 0) : '<div class="acoes">' + (pend ? '<button onclick="abrirConfirmar(\'g\',' + f.id + ')">Confirmar</button>' : "") + '<button class="btn2" onclick="editando=' + f.id + ';editandoE=null;confAtivo=null;render()">Editar</button>' + ((f.fim || quitado) ? "" : '<button class="btn2" onclick="encerrar(' + f.id + ')">Encerrar</button>') + apF + '</div>';
     var av = pend ? pillConfirmar() : ((!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + esc(f.cat) + " · " + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="neg">' + brl(atual) + '</b></div>' + acoes + '</div>';
@@ -1266,7 +1268,7 @@ function renderTemas() {
   document.getElementById("temas").innerHTML = l.length ? l.map(function (x, i) {
     var em = JSON.stringify(x.t) === atual, ap = apTema === i;
     return '<div class="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(x.n) + "</b>" + (em ? '<span class="pos sm">em uso</span>' : "") + "</div>" + faixa(x.t) +
-      '<div class="acoes"><button class="btn2" onclick="usarTema(' + i + ')">Usar</button><button class="btn2" onclick="atualizarTema(' + i + ')">Atualizar</button><button class="btn2" onclick="apagarTema(' + i + ')">' + (ap ? "Confirmar apagar" : "Apagar") + "</button>" + (ap ? '<button class="btn2" onclick="apTema=null;renderTemas()">Cancelar</button>' : "") + "</div></div>";
+      '<div class="acoes"><button class="btn2" onclick="usarTema(' + i + ')">Usar</button><button class="btn2" onclick="atualizarTema(' + i + ')">Atualizar</button><button class="btn2' + (ap ? " neg" : "") + '" onclick="apagarTema(' + i + ')">' + (ap ? "Confirmar apagar" : "Apagar") + "</button>" + (ap ? '<button class="btn2" onclick="apTema=null;renderTemas()">Cancelar</button>' : "") + "</div></div>";
   }).join("") : '<p class="vazio">Nenhum tema salvo ainda.</p>';
   document.getElementById("novoTema").style.display = l.length >= 3 ? "none" : "";
   var tm = document.getElementById("tMsg");
@@ -1375,7 +1377,7 @@ function renderIndF() {
     else if (f.inicio > hoje) st = "começa em " + mesFmt(f.inicio);
     else if (f.parcelas) st = fim ? "concluído" : "mês " + meses.length + "/" + f.parcelas;
     else st = "todo mês";
-    var apF = '<button class="btn2" onclick="apagarIndF(' + f.id + ')">' + (apFxI === f.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apFxI === f.id ? '<button class="btn2" onclick="apFxI=null;render()">Cancelar</button>' : "");
+    var apF = '<button class="btn2' + (apFxI === f.id ? " neg" : "") + '" onclick="apagarIndF(' + f.id + ')">' + (apFxI === f.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apFxI === f.id ? '<button class="btn2" onclick="apFxI=null;render()">Cancelar</button>' : "");
     var acoes = editandoI === f.id ? formEditFixo(f, 2) : '<div class="acoes">' + (pend ? '<button onclick="abrirConfirmar(\'i\',' + f.id + ')">Confirmar</button>' : "") + '<button class="btn2" onclick="editandoI=' + f.id + ';editando=null;editandoE=null;confAtivo=null;render()">Editar</button>' + ((f.fim || fim) ? "" : '<button class="btn2" onclick="encerrarI(' + f.id + ')">Encerrar</button>') + apF + "</div>";
     var av = pend ? pillConfirmar() : ((!jaDescontou(f, hoje) && mesesAtivos(f).indexOf(hoje) !== -1) ? avisoVence(f.dia) : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(f.desc) + (av ? "<br>" + av : "") + '<br><span class="mut">' + (f.quem ? esc(f.quem) + " · " : "") + st + (f.dia ? " · dia " + f.dia : "") + '</span></div><b class="warn">' + brl(atual) + "</b></div>" + acoes + "</div>";
@@ -1399,7 +1401,7 @@ function renderInd() {
   renderIndF();
   var l = r.av.slice().sort(function (a, b) { return b.ts - a.ts; });
   document.getElementById("indL").innerHTML = l.length ? l.map(function (x) {
-    var ap = '<button class="btn2" onclick="apagarInd(' + x.id + ')">' + (apInd === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apInd === x.id ? '<button class="btn2" onclick="apInd=null;render()">Cancelar</button>' : "");
+    var ap = '<button class="btn2' + (apInd === x.id ? " neg" : "") + '" onclick="apagarInd(' + x.id + ')">' + (apInd === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apInd === x.id ? '<button class="btn2" onclick="apInd=null;render()">Cancelar</button>' : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + (x.quem ? esc(x.quem) + " · " : "") + quando(x.ts) + '</span></div><b class="warn">' + brl(x.valor) + '</b></div><div class="acoes">' + ap + "</div></div>";
   }).join("") : '<p class="vazio">Nenhum lançamento avulso neste mês.</p>';
   var pesT = {}; function pT(q, v) { var k = (q || "").trim().toLowerCase() || "?"; if (!pesT[k]) pesT[k] = { nome: (q || "").trim() || "Não informado", v: 0 }; pesT[k].v += v; }
@@ -1486,7 +1488,7 @@ function renderTerc() {
         '<div class="row"><input id="teVal" inputmode="decimal" value="' + String(x.valor).replace(".", ",") + '"></div>' +
         '<div class="acoes"><button onclick="salvarTerc(' + x.id + ')">Salvar</button><button class="btn2" onclick="editandoT=null;render()">Cancelar</button></div></div>';
     }
-    var ap = '<button class="btn2" onclick="apagarTerc(' + x.id + ')">' + (apTerc === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apTerc === x.id ? '<button class="btn2" onclick="apTerc=null;renderTerc()">Cancelar</button>' : "");
+    var ap = '<button class="btn2' + (apTerc === x.id ? " neg" : "") + '" onclick="apagarTerc(' + x.id + ')">' + (apTerc === x.id ? "Confirmar apagar" : "Apagar") + "</button>" + (apTerc === x.id ? '<button class="btn2" onclick="apTerc=null;renderTerc()">Cancelar</button>' : "");
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>' + esc(x.desc) + '<br><span class="mut sm">' + quando(x.ts) + '</span></div><b class="' + (x.tipo === "in" ? "pos" : "neg") + '">' + (x.tipo === "in" ? "+ " : "− ") + brl(x.valor) + "</b></div><div class=\"acoes\"><button class=\"btn2\" onclick=\"editandoT=" + x.id + ";apTerc=null;render()\">Editar</button>" + ap + "</div></div>";
   }).join("") : '<p class="vazio">Nenhum lançamento ainda.</p>';
   montarSelects();
