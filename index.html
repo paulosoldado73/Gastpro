@@ -180,6 +180,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .duel i:only-child{border-radius:14px}
 .duel .dg{background:var(--pos)}.duel .dr{background:var(--neg)}.duel .dn{background:var(--line)}
 .duel .win.dg{box-shadow:0 0 14px -3px var(--pos)}.duel .win.dr{box-shadow:0 0 14px -3px var(--neg)}
+.duel i,#indBarP,#indBarI,.chart6 .bv,.barfill{transition:width .45s cubic-bezier(.4,0,.2,1),height .45s cubic-bezier(.4,0,.2,1),background-color .3s,flex .45s cubic-bezier(.4,0,.2,1)}
 .dlab{display:flex;justify-content:space-between;gap:12px}
 .dlab>div:last-child{text-align:right}
 .chart6{display:flex;align-items:flex-end;gap:6px;height:84px;margin:4px 0 16px}
@@ -545,7 +546,7 @@ function render() {
         (lim ? '<button class="btn2 sm" style="margin-top:8px" onclick="apagarMeta(\'' + esc(c).replace(/'/g, "\\'") + '\')">Remover limite</button>' : "") + "</div>";
     }
     return '<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span>' + esc(c) + '</span><div style="display:flex;align-items:center;gap:8px"><b class="' + (estourou ? "neg" : "") + '">' + brl(t) + (lim ? " / " + brl(lim) : "") + '</b><button class="btn2 sm" onclick="metaEditando=\'' + esc(c).replace(/'/g, "\\'") + '\';render()">Meta</button></div></div>' +
-      (lim ? '<div style="height:6px;border-radius:6px;background:var(--line);margin-top:8px"><i style="display:block;height:100%;width:' + Math.min(100, Math.round(t / lim * 100)) + '%;border-radius:6px;background:' + (estourou ? "var(--neg)" : "var(--ac)") + ';background-image:' + (estourou ? "none" : "var(--aci,none)") + '"></i></div>' : "") + "</div>";
+      (lim ? '<div style="height:6px;border-radius:6px;background:var(--line);margin-top:8px"><i class="barfill" style="display:block;height:100%;width:' + Math.min(100, Math.round(t / lim * 100)) + '%;border-radius:6px;background:' + (estourou ? "var(--neg)" : "var(--ac)") + ';background-image:' + (estourou ? "none" : "var(--aci,none)") + '"></i></div>' : "") + "</div>";
   }).join("") : '<p class="vazio">Nenhuma categoria ainda.</p>';
 
   var opts = dados.categorias.map(function (c) {
@@ -1397,7 +1398,7 @@ function renderInd() {
   document.getElementById("indPropPct").textContent = tudo > 0 ? pp + "%" : ""; document.getElementById("indIndPct").textContent = tudo > 0 ? pi + "%" : "";
   document.getElementById("indBarP").style.width = pp + "%"; document.getElementById("indBarI").style.width = pi + "%";
   var max = r.pessoas.length ? r.pessoas[0].v : 1;
-  document.getElementById("indQuem").innerHTML = r.pessoas.length ? r.pessoas.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / max * 100)) + '%;border-radius:6px;background:var(--ac);background-image:var(--aci,none)"></i></div></div>'; }).join("") : '<p class="vazio">Nenhum gasto indireto neste mês.</p>';
+  document.getElementById("indQuem").innerHTML = r.pessoas.length ? r.pessoas.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i class="barfill" style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / max * 100)) + '%;border-radius:6px;background:var(--ac);background-image:var(--aci,none)"></i></div></div>'; }).join("") : '<p class="vazio">Nenhum gasto indireto neste mês.</p>';
   renderIndF();
   var l = r.av.slice().sort(function (a, b) { return b.ts - a.ts; });
   document.getElementById("indL").innerHTML = l.length ? l.map(function (x) {
@@ -1407,7 +1408,7 @@ function renderInd() {
   var pesT = {}; function pT(q, v) { var k = (q || "").trim().toLowerCase() || "?"; if (!pesT[k]) pesT[k] = { nome: (q || "").trim() || "Não informado", v: 0 }; pesT[k].v += v; }
   dados.ind.forEach(function (x) { pT(x.quem, x.valor); }); dados.indF.forEach(function (f) { pT(f.quem, totalFixo(f)); });
   var listaT = Object.keys(pesT).map(function (k) { return pesT[k]; }).sort(function (a, b) { return b.v - a.v; }), maxT = listaT.length ? listaT[0].v : 1;
-  document.getElementById("indQuemTotal").innerHTML = listaT.length ? listaT.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / maxT * 100)) + '%;border-radius:6px;background:var(--warn)"></i></div></div>'; }).join("") : '<p class="vazio">Nada por aqui ainda.</p>';
+  document.getElementById("indQuemTotal").innerHTML = listaT.length ? listaT.map(function (x) { return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nome) + '</span><b class="warn">' + brl(x.v) + '</b></div><div style="height:6px;border-radius:6px;background:var(--line);margin-top:6px"><i class="barfill" style="display:block;height:100%;width:' + Math.max(4, Math.round(x.v / maxT * 100)) + '%;border-radius:6px;background:var(--warn)"></i></div></div>'; }).join("") : '<p class="vazio">Nada por aqui ainda.</p>';
   var nomes = {}; dados.ind.concat(dados.indF).forEach(function (x) { if (x.quem) nomes[x.quem] = 1; });
   document.getElementById("quemLista").innerHTML = Object.keys(nomes).map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
 }
